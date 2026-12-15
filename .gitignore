@@ -1,0 +1,34 @@
+# Operating System files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor and IDE directories
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Temporary and log files
+*.log
+*.tmp
+tmp/
+temp/
+
+# Node / Python / Rust / Generic build artifacts if any scratch work is done
+node_modules/
+__pycache__/
+*.pyc
+target/
+dist/
+build/
+.cache/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Deterministic agent hook session state
+.agents/.state/

@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "skills": {
+    "animate": {
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "skillPath": "skills/animate/SKILL.md",
+      "ref": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
+      "license": "MIT",
+      "pack": "design",
+      "contentHash": "3898e103689fcddeb3f20bfbc4d0b2fe50730e5ca3e6dc4720adae74042d4e6b"
+    },
+    "animation-performance": {
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "skillPath": "skills/animation-performance/SKILL.md",
+      "ref": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
+      "license": "MIT",
+      "pack": "design",
+      "contentHash": "de78ec67f23afe60b2ebde3fc279605ed3d97c2636df2bc0cd5dde539e281567"
+    },
+    "design-taste-frontend": {
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github",
+      "skillPath": "skills/taste-skill/SKILL.md",
+      "ref": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "license": "MIT",
+      "pack": "design",
+      "contentHash": "af28e3898341551be500cd5604f5acd1ae4b37932d5983775eb352e278176925"
+    },
+    "emil-design-eng": {
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "skillPath": "skills/emil-design-eng/SKILL.md",
+      "ref": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
+      "license": "MIT",
+      "pack": "design",
+      "contentHash": "67880918422e5bd9a49c0dfd8b1c55338d09eb88647634383296d15c73842c1f"
+    },
+    "frontend-design": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "ref": "41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f",
+      "license": "Apache-2.0",
+      "pack": "design",
+      "contentHash": "7a7bd8a842eb5b8d849a353de9c13182178948484e371827a7217e883a81dbf3"
+    },
+    "impeccable": {
+      "source": "pbakaus/impeccable",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "ref": "ace7227cd04dafeb57b7f5076135d006f374165b",
+      "license": "Apache-2.0",
+      "pack": "design",
+      "contentHash": "6006b268266b42bd6d350e64ac6389db8a847a511c38be465388cfab6be934b1"
+    },
+    "review-animations": {
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "skillPath": "skills/review-animations/SKILL.md",
+      "ref": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
+      "license": "MIT",
+      "pack": "design",
+      "contentHash": "8cbb42ffb4eef557230be3c77116a18211606a8316580bb7f2aadad61fad2a82"
+    },
+    "security-audit": {
+      "source": "cloudflare/security-audit-skill",
+      "sourceType": "github",
+      "skillPath": "skills/security-audit/SKILL.md",
+      "computedHash": "e6b2e317de75da97e9de18d842982994803f3a67a4a6d8154a82323dc3de8528",
+      "license": "MIT",
+      "pack": "security",
+      "contentHash": "0ae850a5ca7d8a13e5e871eec0a11cd3a4ee416f714272abea2c27fdd750293f"
+    },
+    "ui-ux-pro-max": {
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "ref": "8b1c52645dde6310ec1e2635b26ee59cd54a28c1",
+      "license": "MIT",
+      "pack": "design",
+      "contentHash": "d26d43af9c618a0533a0fcf58cd5a3a27abd2d600a9fb994c1568dbef34c0022"
+    },
+    "web-design-guidelines": {
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "ref": "53b6e3ddf96b3fa83af97b1783ed805b582ad3a7",
+      "license": "MIT",
+      "pack": "design",
+      "contentHash": "243fe35591740b7454e19efde6b8e54f83f320e81765270d19617470873ca3d8"
+    }
+  }
+}

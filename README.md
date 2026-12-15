@@ -1,0 +1,193 @@
+# pingelo-skills
+
+> **Engineering skills, `AGENTS.md` operating rules, and a deterministic compliance harness for AI coding agents.**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Methodology: Hybrid SDD + ODD](https://img.shields.io/badge/Methodology-Hybrid%20SDD%20%2B%20ODD-green.svg)](docs/odd-hybrid.md)
+[![Stack Agnostic](https://img.shields.io/badge/Universal%20skills-stack%20agnostic-orange.svg)](docs/agnosticism-audit.md)
+
+`pingelo-skills` gives AI coding agents (**Claude Code**, **Gemini CLI / Antigravity**, **Cursor**) and human engineers a repeatable way to inspect, specify, build, test, and verify software — without spec theater on small changes or skipped guardrails on risky ones.
+
+New here? Read the full walkthrough in [`docs/getting-started.md`](docs/getting-started.md).
+
+---
+
+## What It Does
+
+- **Proportional Workflow (Hybrid SDD + ODD)** — Every task enters through `adaptive-workflow`, routing read-only questions and small changes to lightweight inline flows while escalating schema, API, auth, payments, legal, or architectural work to Full SDD ([`docs/odd-hybrid.md`](docs/odd-hybrid.md)).
+- **82 Skills & 552 Checkable Controls** — **27 Universal Skills** (stack-agnostic engineering procedures), **45 Guardrail Skills** across 9 domain packs (with stable IDs, detection, and fix recipes), and **10 third-party skills** pinned in [`skills-lock.json`](skills-lock.json).
+- **Deterministic Compliance Hooks (`.agents/hooks/`)** — Zero-dependency Node.js (`>= 20`) hooks that turn advisory skills into blocking checks: a `Read-Before-Write` domain gate, **85 static audit rules** across 10 domains, and Git `pre-commit` enforcement.
+- **Persistent Project Memory** — A 3-layer anti-rot memory system owned by each repo (`.agents/memory/MEMORY.md`, typed `topics/*.md`, and gitignored `.agents/local/HANDOFF.md`) with pre-compaction flush (`pre-compact.mjs`) and 7 automated hygiene rules.
+- **Bidirectional Hub-and-Spoke Sync** — Keep multiple repositories updated from one hub with 3-way `pull` (never overwriting local customizations or project skills), `promote` generic improvements back with anti-leak checks, and track project-specific adaptations as living skills ([`docs/living-skills.md`](docs/living-skills.md)).
+- **Audits, Remediation & Templates** — **47 one-shot remediation prompts** ([`prompts/remediation/`](prompts/remediation/README.md), gitignored on install), a heuristic scanner (`scripts/audit/scan.sh`), fail-to-pass test proof (`scripts/audit/red-green.sh`), and **14 templates** (`templates/`).
+
+---
+
+## Quick Start
+
+Requires **Node.js `>= 20`** (Windows, WSL2, macOS, Linux).
+
+```bash
+# 1. Clone the hub once
+git clone <this-repo-url> ~/src/pingelo-skills
+
+# 2. Install skills, hooks, sync CLI, and agent wiring into a project
+node ~/src/pingelo-skills/.agents/install.mjs ./my-project --agents=all
+
+# 3. Verify the installation
+node ~/src/pingelo-skills/.agents/install.mjs ./my-project --check
+```
+
+Options: `--packs=core,legal,security,ops,quality` (filter packs), `--agents=claude,gemini,cursor,git`, or `--uninstall` (removes only managed blocks and hooks).  
+Bash alternative (Git Bash / WSL / macOS / Linux): `bash ~/src/pingelo-skills/scripts/install.sh --target . --agents-md --mirror claude` (add `--remediation` for brownfield audits).
+
+---
+
+## How the Workflow Works
+
+Every request is triaged by [`adaptive-workflow`](.agents/skills/adaptive-workflow/SKILL.md) before any file is edited:
+
+| Tier | Mode | When it applies | What the agent does |
+|---|---|---|---|
+| **Tier 0** | Read-Only | Questions, diagnoses, reviews | Inspects and answers; zero file writes. |
+| **Tier 1** | ODD Inline | Small fix where prompt + `git diff` explain everything | Minimal diff + fail-to-pass test + verification. |
+| **Tier 2** | ODD Feature Spec | Multi-file change with no high-risk triggers | One living `feature-spec.md` (verbatim request + delta updates) + tests. |
+| **Tier 3** | Full SDD | Schema, public API, auth/tenant/payments/secrets, legal/privacy, or architecture | Full chain: discovery → requirements → spec → architecture → plan → phases. |
+
+Guardrails remain active across all tiers, and verification always requires real command output (`format → lint → typecheck → test → build`).
+
+---
+
+## Day-to-Day Commands
+
+```bash
+# Sync across projects (Hub-and-Spoke)
+node ~/src/pingelo-skills/.agents/sync.mjs migrate ./legacy-project --agents=all
+node ~/src/pingelo-skills/.agents/sync.mjs status --all
+node .agents/sync.mjs pull                          # 3-way pull (or --all from hub)
+node .agents/sync.mjs promote --include-local --pr  # promote agnostic improvements
+
+# Deterministic static audit & coverage
+node .agents/hooks/audit-rules.mjs --changed
+node .agents/hooks/audit-rules.mjs --all --strict
+node .agents/hooks/audit-rules.mjs --coverage
+
+# Living project skills & upstream harvesting
+bash .agents/audit/skill-sync.sh changed
+scripts/harvest.sh ../project-a ../project-b
+```
+
+Cross-machine override: set `AGENTS_HUB_PATH` (hub path) or `AGENTS_REGISTRY_PATH` (registry path).
+
+---
+
+## Skills & Packs
+
+- **27 Universal Skills** — Stack-agnostic procedures from discovery and specs to debugging, testing, review, memory, and release.
+- **45 Guardrail Skills in 9 Packs** — `legal` (9), `security` (13 + 1 third-party), `ops` (4), `quality` (2), `growth` (4), `integrations` (5), `mobile` (1), `desktop` (3), and `design` (4 + 9 third-party). Full control list in [`docs/control-catalog.md`](docs/control-catalog.md).
+- **10 Third-Party Skills** — Vendored and hash-verified via [`skills-lock.json`](skills-lock.json) and credited in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+
+<details>
+<summary><strong>Browse all 27 Universal Skills & 10 Guardrail Routers</strong></summary>
+
+### Universal Skills (27)
+
+| Skill | Read when you are about to... |
+|---|---|
+| [`adaptive-workflow`](.agents/skills/adaptive-workflow/SKILL.md) | triage any task into Tier 0–3 before creating specs or editing code |
+| [`project-discovery`](.agents/skills/project-discovery/SKILL.md) | detect stack, build tools, scripts, and conventions in an unfamiliar repo |
+| [`brainstorming`](.agents/skills/brainstorming/SKILL.md) | explore alternatives, scope, and risks before fixing requirements |
+| [`grill-me`](.agents/skills/grill-me/SKILL.md) | resolve unconfirmed assumptions with closed, option-based questions |
+| [`requirements`](.agents/skills/requirements/SKILL.md) | define scope, user stories, and acceptance criteria |
+| [`specification`](.agents/skills/specification/SKILL.md) | define formal contracts, DTOs, endpoints, data models, and error semantics |
+| [`architecture`](.agents/skills/architecture/SKILL.md) | introduce modules, define layer boundaries, or write an ADR |
+| [`planning`](.agents/skills/planning/SKILL.md) | create phased implementation plans, risk assessments, and rollback steps |
+| [`phase-orchestration`](.agents/skills/phase-orchestration/SKILL.md) | execute an approved plan across multiple agent sessions with handoffs |
+| [`implementation`](.agents/skills/implementation/SKILL.md) | write clean, modular code with minimal diffs and test-first steps |
+| [`debugging`](.agents/skills/debugging/SKILL.md) | diagnose bugs, crashes, or failing tests via root-cause analysis |
+| [`testing`](.agents/skills/testing/SKILL.md) | design and implement unit, integration, E2E, or contract tests |
+| [`code-review`](.agents/skills/code-review/SKILL.md) | review diffs, blast radius, code smells, and architectural compliance |
+| [`security-review`](.agents/skills/security-review/SKILL.md) | audit trust boundaries, auth, inputs, and secrets |
+| [`dependency-audit`](.agents/skills/dependency-audit/SKILL.md) | evaluate new libraries, supply-chain risk, licenses, and advisories |
+| [`performance-review`](.agents/skills/performance-review/SKILL.md) | profile latency, memory leaks, queries, and algorithmic complexity |
+| [`performance-benchmarking`](.agents/skills/performance-benchmarking/SKILL.md) | build reproducible benchmarks and guard performance budgets |
+| [`regression-analysis`](.agents/skills/regression-analysis/SKILL.md) | verify backward compatibility on shared code, APIs, or schemas |
+| [`documentation`](.agents/skills/documentation/SKILL.md) | write or update READMEs, API docs, ADRs, and changelogs |
+| [`release-validation`](.agents/skills/release-validation/SKILL.md) | run pre-flight checks, smoke tests, and release gating |
+| [`containerize-shared-host`](.agents/skills/containerize-shared-host/SKILL.md) | dockerize an app for a shared VPS behind one reverse proxy |
+| [`git-workflow`](.agents/skills/git-workflow/SKILL.md) | manage branches, atomic commits, and merge conflicts |
+| [`minimal-change`](.agents/skills/minimal-change/SKILL.md) | pick the smallest complete change and avoid speculative code |
+| [`accessibility-review`](.agents/skills/accessibility-review/SKILL.md) | audit UI components and visual states against WCAG 2.2 AA |
+| [`skill-maintenance`](.agents/skills/skill-maintenance/SKILL.md) | keep repository skills and `AGENTS.md` in sync with code |
+| [`memory-protocol`](.agents/skills/memory-protocol/SKILL.md) | manage `.agents/memory/` topics, `HANDOFF.md`, and pre-compaction flushes |
+| [`response-protocol`](.agents/skills/response-protocol/SKILL.md) | shape final replies: result first, real evidence, no filler |
+
+### Guardrail Routers (Always in `AGENTS.md`)
+
+| Router | Covers |
+|---|---|
+| [`compliance-scoping`](.agents/skills/compliance-scoping/SKILL.md) | legal & privacy guardrails (sign-up, age gate, consent, email, billing, DMCA, privacy) |
+| [`hardening-baseline`](.agents/skills/hardening-baseline/SKILL.md) | security guardrails (secrets, rate limits, inputs, auth, headers, tenant isolation, uploads, payments) |
+| [`compliance-gate`](.agents/skills/compliance-gate/SKILL.md) | full pre-release compliance pass, ops, containers, monitoring, and incident readiness |
+| [`test-integrity`](.agents/skills/test-integrity/SKILL.md) | honest fail-to-pass tests and auditable test evidence (`test-evidence`) |
+| [`meta-platform`](.agents/skills/meta-platform/SKILL.md) | Meta Graph API, Pixel, WhatsApp Embedded Signup, and WhatsApp Cloud API messaging |
+| [`ai-providers`](.agents/skills/ai-providers/SKILL.md) | LLM providers, API keys, data privacy, cost caps, and AI chatbots (`ai-chatbots`) |
+| [`growth-baseline`](.agents/skills/growth-baseline/SKILL.md) | Google Analytics, Tag Manager, AdSense, and Search Console / SEO |
+| [`design-baseline`](.agents/skills/design-baseline/SKILL.md) | UI/UX core, motion ergonomics, anti-slop audit, and third-party design skills |
+| [`desktop-app-hardening`](.agents/skills/desktop-app-hardening/SKILL.md) | desktop shells, native bridges, privileged IPC, and desktop releases |
+| [`destructive-operations`](.agents/skills/destructive-operations/SKILL.md) | safe-by-construction deletes, overwrites, purges, and uninstalls |
+
+</details>
+
+---
+
+## Repository Layout
+
+```text
+pingelo-skills/
+├── AGENTS.md                  # Universal agent rules and skill router map
+├── .agents/
+│   ├── install.mjs            # Cross-platform installer (Claude, Gemini, Cursor, Git)
+│   ├── sync.mjs               # Hub-and-Spoke sync CLI (migrate, status, pull, promote)
+│   ├── hooks/                 # Blocking Read-Before-Write gate + 85 static rules + pre-compact
+│   ├── skills/                # 82 skills (27 universal, 45 guardrail, 10 third-party)
+│   └── test-*.mjs             # Automated node:test suites (hooks, memory, sync)
+├── prompts/remediation/       # 47 one-shot audit & fix prompts for existing repos
+├── scripts/                   # Bash installer, validate.sh, scan.sh, red-green.sh, skill-sync.sh, harvest.sh
+├── templates/                 # 14 SDD, ODD, compliance, and project-skill templates
+├── docs/                      # Guides, methodology, control catalog, and checklists
+└── examples/                  # Greenfield walkthrough and project-skill overlay example
+```
+
+---
+
+## Documentation
+
+| Guide | What it covers |
+|---|---|
+| [`docs/getting-started.md`](docs/getting-started.md) | Install, daily loop, CI setup, updates, and troubleshooting |
+| [`docs/odd-hybrid.md`](docs/odd-hybrid.md) | Hybrid SDD + ODD triage tiers, Diff Test, and delta specs |
+| [`docs/sdd.md`](docs/sdd.md) | Full Specification-Driven Development methodology |
+| [`docs/living-skills.md`](docs/living-skills.md) | Project skills, `skill-sync.sh`, and promoting lessons upstream |
+| [`docs/guardrail-skills.md`](docs/guardrail-skills.md) | Guardrail anatomy, control IDs, severity levels, and routers |
+| [`docs/control-catalog.md`](docs/control-catalog.md) | Generated index of all 552 guardrail controls |
+| [`docs/distribution.md`](docs/distribution.md) | Managing installations and updates across multiple repos |
+| [`prompts/remediation/README.md`](prompts/remediation/README.md) | Running one-shot remediation prompts on brownfield projects |
+| [`docs/philosophy.md`](docs/philosophy.md) | Design principles, [`architecture`](docs/architecture.md), [`adoption`](docs/adoption.md), [`skill-authoring`](docs/skill-authoring.md), [`agnosticism-audit`](docs/agnosticism-audit.md), and [`legal-ops-checklist`](docs/legal-ops-checklist.md) |
+| [`examples/walkthrough-new-project.md`](examples/walkthrough-new-project.md) | End-to-end greenfield walkthrough and [`overlay-ads.md`](examples/overlay-ads.md) project-skill example |
+
+---
+
+## Contributing & License
+
+Run the local verification suite before opening a PR:
+
+```bash
+node .agents/test-hooks.mjs
+node .agents/test-memory.mjs
+node .agents/test-sync.mjs
+node .agents/hooks/audit-rules.mjs --coverage
+bash scripts/validate.sh
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Licensed under the [MIT License](LICENSE).
