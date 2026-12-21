@@ -71,6 +71,7 @@ flowchart TD
 - Never run `down -v` (or any volume deletion) in instructions for production without an explicit warning.
 - Do not break the existing development workflow: ports in use, volumes with data, hot reload.
 - Do not change the shared proxy, other projects or the host; report required changes instead.
+- Before starting containers, list what already runs (`docker ps`) and leave other projects' containers, networks and volumes untouched. When the usual host port is taken, use an alternate port from configuration (`APP_PORT`, the public base URL) instead of stopping the other service.
 - Do not start or deploy to a production host from this skill; validate locally and hand over commands.
 
 ## Validation & Verification

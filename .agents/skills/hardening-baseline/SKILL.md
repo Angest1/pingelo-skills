@@ -54,6 +54,8 @@ Skill index:
 | `payments-security` | checkout, webhooks, entitlement state, PCI scope |
 | `supply-chain-hygiene` | lockfiles, audits, CI pinning, SBOM, image scanning |
 | `container-vps-hardening` | Docker, Traefik, shared VPS, host |
+| `rust-web-stack` | Axum, sqlx on SQLite, Askama, Alpine.js and htmx, headless Chromium in containers |
+| `machine-budget` | heavy local jobs (workspace builds, mutation runs, container builds) inside a RAM, disk and parallelism budget |
 | `monitoring-incident` | monitoring, alerts, backups, incident response |
 | `android-hardening` | Android client security and distribution |
 | `destructive-operations` | plan, confirmation, recovery and denylist for anything that deletes or purges |

@@ -76,6 +76,29 @@ flowchart TD
 10. **Resume**: After any interruption, the orchestrator rebuilds state only from `docs/plans/PLAN.md`, the phase folders and the repository (diff, branches, test results). If the table and the repository disagree, the repository wins and the table is corrected with a note.
 11. **Integrate**: After the last phase, run the full verification pipeline on the integrated result and record it in the plan.
 
+### Multi-agent orchestration (several agent CLIs)
+
+When phases are executed by different agents (for example one agent for backend and logic, another for visual work, the orchestrator auditing), these rules apply on top of the workflow:
+
+1. **Assign by specialty, record it**: The phase table names the executor of each phase, with its model and reasoning effort. A change of executor or effort is a recorded decision, not a silent swap.
+2. **Base commit before the first phase**: Auditing a write set needs a diff. Before phase 1, make one local base commit, after excluding reference material and generated output from version control. Then `git diff --name-only <base>` plus untracked files is the real list of files a phase touched. Without that commit, change-scoped audits treat the whole repository as changed. Reference material (example sites, campaign code, vendor samples) goes into `.gitignore` before that commit: otherwise change-scoped audits keep flagging it as product code.
+3. **Contracts before parallel work**: When a backend phase and a visual phase must meet (template variables, routes, events, JSON shapes), the orchestrator writes the contract file first. Both phases read it, and neither changes it without reopening.
+4. **The orchestrator prepares shared inputs**: Downloads (vendored libraries, fonts, logos, screenshots), each approved by the user, plus specifications, briefs and test fixtures are prepared before the phase that needs them. Their source, license and hash are recorded. Executing agents get a closed list of what they may download, or none.
+5. **Approval gate before expensive visual work**: For heavy creative work (generated imagery, a cinematic page), run a cheap first pass: a storyboard or contact sheet plus one prototype, then stop for the user's approval. The user's corrections are recorded verbatim, and only the affected parts are redone.
+6. **Quota and rate limits**: When an agent stops on a usage limit, do not retry in a loop. Record in memory and the handoff what was pending and the reset time the tool reported. Continue with independent work, then retry once after that time. If the limit hits again in the next window, move the work to another executor with the orchestrator's review, and record the move. A partial result from a cut-off session is inspected before it is resumed, because it may not compile.
+7. **Resume the same conversation**: When the agent CLI supports it, resume the interrupted conversation (by its id) instead of starting fresh, so context is not paid twice.
+8. **Unattended permissions are the user's choice**: The permission level agents run with (sandboxed, or without confirmations) is decided by the user once and recorded. Phase prompts still list stop points, because a missing confirmation prompt does not mean authorization.
+9. **Ask in rounds**: Collect the user's decisions in short rounds of closed questions with a recommended option, and record every answer in the decision log before writing the phase prompt. If an answer is ambiguous or a question was skipped, ask again. Do not assume.
+10. **Heavy generated artifacts**: Large source images, storyboards and capture sets are kept out of version control (or behind an explicit decision), and the phase records their path and size.
+11. **Promote what passed a gate**: Lessons from a project are promoted to shared skills only after they have passed a phase gate, in stages, never from plans alone.
+12. **Recorded autonomy mode**: When the user authorizes the orchestrator to run phases end to end without asking ("no confirmation cards"), the authorization is written to project memory with its date and scope. It covers launching sessions and agents, verification and one commit per phase. It never covers the stop points (secrets, deployments, prices, legal text, pushes, deletions, account creation), which still wait for the user.
+13. **Shared files in order**: When two phases must edit the same file, the second starts its edits only after the first is committed, and uses that committed version as its reference. The order and the shared file are written in both prompts.
+14. **Heavy verification belongs to the orchestrator**: Phase sessions do not launch long jobs (whole-suite mutation runs, benchmarks, image rebuilds). They list them in the validation report, and the orchestrator runs them in series inside the machine budget (`.agents/skills/machine-budget`).
+15. **Own visual gate**: A visual phase closes only after the orchestrator's own checks, never on the agent's screenshots alone: a scroll-overlap audit at 360, 390, 414 and 1440 px in every theme (`.agents/skills/ui-ux-core/scripts/scroll-overlap-audit.mjs`) and a review of the full contact sheet.
+16. **Session continuity**: Before a session ends or the context is about to be lost, the handoff is updated (state, sessions in flight with their ids, next step, open risks), helper scripts move out of temporary folders into a durable ignored folder (`.agents/local/scripts/`), and a short start prompt for the next session is given to the user. Completion notices of sub-sessions reach only the session that started them, so a new orchestrator asks each running session to report to it.
+17. **Agent CLI quirks are written down**: Flags that conflict, commands that hang, how each CLI reports a quota stop and how to resume by id are kept in `agent-clis.md` beside this skill, and checked before each launch.
+18. **Safety blocks stand**: When a permission rule, hook or safety check blocks an action (a deletion, a command), the orchestrator does not look for another way to do it. It reports the block and lets the user decide.
+
 ## Outputs & Artifacts
 
 - **`docs/plans/PLAN.md`**: the phase table and orchestration state:
@@ -91,6 +114,7 @@ flowchart TD
 ## Safe Actions & Guardrails
 
 - **One phase, one session**: Do not chain several phases inside one executing session; the boundary is what keeps each verifiable.
+- **Commit and prove every phase**: Phased work starts from a base commit, made before phase 1 (multi-agent rule 2), and every phase closes with its own commit and a fail-to-pass proof (`red-green.sh --base <previous phase commit>`) before the next phase starts. Building several phases in a row with no commits and no fail-to-pass runs, and testing them all at the end, is not allowed: the per-phase proof cannot be recovered afterwards. This applies whether the phases are run by one agent or by many, and whatever the size of the project.
 - **One writer per file set**: Never run two writing sessions over overlapping paths, even briefly.
 - **Self-contained prompts only**: A prompt that depends on the orchestrator's conversation ("continue as we said") is invalid.
 - **Repository over memory**: State that is not written in the repository does not exist for resumption.
@@ -104,6 +128,7 @@ flowchart TD
 - `docs/plans/PLAN.md` has no dependency cycles, and no two phases that can run at the same time have overlapping write sets.
 - Every phase folder contains `prompt.md`, `handoff.md` and `validation-report.md` before the phase is marked closed.
 - Every closed phase has the orchestrator's independent verification recorded, with commands and real exit codes.
+- `git log` shows the base commit and then one commit per closed phase, and each phase's validation report records a `red-green.sh` PASS against the previous phase's commit.
 - Every stop point has a recorded user answer before the action it guarded was taken.
 - A fresh session given only the repository can state which phase is next and why.
 

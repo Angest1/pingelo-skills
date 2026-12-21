@@ -29,12 +29,14 @@ Any analytics, advertising, pixel, heatmap, replay, live chat, A/B testing, erro
 | LEG-03.7 | Global Privacy Control (`Sec-GPC: 1`, `navigator.globalPrivacyControl`) is honored as an opt-out of sale, share and targeted ads | M |
 | LEG-03.8 | `docs/cookies.md` inventories every cookie and storage key (name, purpose, duration, party, category) and matches the cookie policy | M |
 | LEG-03.9 | Mobile SDKs (Firebase Analytics, Crashlytics, ads) start disabled until consent where required; a consent platform (UMP or equivalent) is wired | H |
+| LEG-03.10 | The consent banner is checked automatically before each release that touches it: it does not cover floating controls or leave the viewport, reject and accept are equally prominent (same size and colors), after reject no third-party host is contacted on later pages, after accept consent starts as `denied` and is then updated, and no tracked URL or data layer entry carries email, tokens or click ids | H |
 
 ## Detection
 
 - `bash .agents/audit/scan.sh replay` and `bash .agents/audit/scan.sh trackers`.
 - Search for tag managers: a container can load anything; inspect it or remove it.
 - Browser: open the site with a clean profile, reject all, and watch the network panel; nothing non-essential may fire.
+- Automated: `node .agents/skills/tracking-consent/scripts/consent-check.mjs --base <origin> --banner <selector> --reject <selector> --accept <selector> --reopen <selector>` (headless Chrome, analytics hosts blocked; it clicks only the banner's buttons; exit code 1 on any FAIL).
 
 ## Fix Recipes
 

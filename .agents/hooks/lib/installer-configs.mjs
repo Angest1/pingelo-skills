@@ -106,6 +106,10 @@ export function configureClaude(targetDir, manifest, uninstall = false) {
       matcher: 'Edit|Write|MultiEdit|NotebookEdit',
       hooks: [{ type: 'command', command: 'node ".agents/hooks/gate-reads.mjs"' }],
     },
+    {
+      matcher: 'Bash|PowerShell',
+      hooks: [{ type: 'command', command: 'node ".agents/hooks/heavy-command-guard.mjs"' }],
+    },
   ]);
   data.hooks.PostToolUse = mergeHookList(data.hooks.PostToolUse, [
     {
@@ -145,6 +149,10 @@ export function configureGemini(targetDir, manifest, uninstall = false) {
     {
       matcher: 'write_file|write_to_file|replace|replace_file_content|multi_replace_file_content|edit_file',
       hooks: [{ type: 'command', command: 'node ".agents/hooks/gate-reads.mjs"' }],
+    },
+    {
+      matcher: 'run_shell_command',
+      hooks: [{ type: 'command', command: 'node ".agents/hooks/heavy-command-guard.mjs"' }],
     },
   ]);
   data.hooks.AfterTool = mergeHookList(data.hooks.AfterTool, [
@@ -186,6 +194,9 @@ export function configureCursor(targetDir, manifest, uninstall = false) {
   data.hooks = data.hooks || {};
   data.hooks.preToolUse = mergeHookList(data.hooks.preToolUse, [
     { command: 'node ".agents/hooks/gate-reads.mjs"' },
+  ]);
+  data.hooks.beforeShellExecution = mergeHookList(data.hooks.beforeShellExecution, [
+    { command: 'node ".agents/hooks/heavy-command-guard.mjs"' },
   ]);
   data.hooks.postToolUse = mergeHookList(data.hooks.postToolUse, [
     { command: 'node ".agents/hooks/track-reads.mjs"' },

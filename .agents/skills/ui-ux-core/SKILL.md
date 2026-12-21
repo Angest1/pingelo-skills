@@ -30,6 +30,7 @@ Every UI task: forms, buttons, interactive icons, theme toggles, images/media, h
 | DSN-01.8 | Error states: design inline, specific, accessible error states (`aria-invalid`, `aria-describedby`, persistent message beside the field) alongside real empty and loading states | H |
 | DSN-01.9 | Pause toasts on hover: any timed toast notification must pause its countdown on `hover` and `focus-within`, and resume when leaving | M |
 | DSN-01.10 | Open Graph images: include complete Open Graph metadata (`og:title`, `og:description`, `og:image` at `1200x630`, and `twitter:card`) on public pages | M |
+| DSN-01.11 | Visual work closes only after a scroll-overlap audit of every changed page at 360, 390, 414 and 1440 px in every theme, run by the reviewer (not only the agent that built it), plus a review of the full contact sheet of step screenshots. The audit ignores pairs in different fixed or sticky layers and measures inline text by its line boxes; every remaining overlap or sideways overflow is fixed or justified | H |
 
 ## Detection
 
@@ -40,6 +41,7 @@ Every UI task: forms, buttons, interactive icons, theme toggles, images/media, h
 - Anchor scrolling: inspect `[id]` headings/sections when a `position: sticky` or `position: fixed` header exists.
 - Validation & errors: check inputs for `onChange` eager error display, missing `aria-invalid` / `aria-describedby`, or missing empty/loading states.
 - Toasts: inspect timer logic for `onMouseEnter`/`onMouseLeave` and `onFocus`/`onBlur` pause/resume handlers.
+- Overlaps on scroll: `node .agents/skills/ui-ux-core/scripts/scroll-overlap-audit.mjs --url <page> --out <dir> --width 390 --height 844 --theme dark` (passive: loads and scrolls only; exit code 1 when a step has problems; screenshots and `overlaps.json` in `--out`).
 - Metadata: check `<head>` / metadata exports for `og:title`, `og:description`, `og:image` (`1200x630`), and `twitter:card`.
 
 ## Fix Recipes

@@ -64,6 +64,11 @@ One prompt per control group. Each prompt analyzes an existing project, writes a
 | `44-ui-ux-core.md` | DSN-01 | `ui-ux-core` |
 | `45-ui-motion-ergonomics.md` | DSN-02 | `ui-motion-ergonomics` |
 | `46-ui-anti-slop-audit.md` | DSN-03 | `ui-anti-slop-audit` |
+| `47-mobile-nav-menu.md` | DSN-04 | `mobile-nav-menu` |
+| `48-social-hub.md` | DSN-05 | `social-hub` |
+| `49-ai-crawlers-geo.md` | SEO-02 | `ai-crawlers-geo` |
+| `50-rust-web-stack.md` | OPS-05 | `rust-web-stack` |
+| `51-machine-budget.md` | OPS-06 | `machine-budget` |
 | `30-reconcile-overlays.md` | project skills vs base controls | `skill-maintenance` |
 | `31-harvest-upstream.md` | library maintenance: promote upstream candidates | `skill-maintenance` |
 

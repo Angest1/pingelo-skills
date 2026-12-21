@@ -39,6 +39,8 @@ Any UI change (screens, restyling, components, motion, theming, UX copy, visual 
 | Mandatory technical UI/UX baseline (forms, hit areas, CLS, theme flash, errors, toasts, OG) | `ui-ux-core` |
 | Motion physics, choreography, ergonomics, `prefers-reduced-motion` | `ui-motion-ergonomics` |
 | Anti-AI-Design-Slop (20 banned patterns) and pre-delivery self-audit | `ui-anti-slop-audit` |
+| Mobile navigation (hamburger) menu: icon, panel, focus trap, scroll lock | `mobile-nav-menu` |
+| Floating contact and social hub (chat, social, phone, email links) | `social-hub` |
 | New SaaS / Web App visual direction | `frontend-design` |
 | Landing page / brand art direction and visual validation | `design-taste-frontend` |
 | Industry design systems, palettes, and typography pairings | `ui-ux-pro-max` |

@@ -9,6 +9,7 @@ import { auditFile } from './hooks/audit-rules.mjs';
 import { loadManifest, loadRuleCatalog } from './hooks/lib/harness.mjs';
 import { loadDesignExceptions } from './hooks/lib/ignore.mjs';
 import { computeNormalizedHash } from './hooks/lib/state.mjs';
+import { defaultBudget, evaluateCommand } from './hooks/lib/machine-budget.mjs';
 import { CORE_DOMAIN_FIXTURES } from './hooks/lib/test-fixtures-core.mjs';
 import { MEMORY_FIXTURES } from './hooks/lib/test-fixtures-memory.mjs';
 import { UI_AND_GLOBAL_FIXTURES } from './hooks/lib/test-fixtures-ui.mjs';
@@ -80,6 +81,7 @@ test('1. Catalog & manifest integrity: zero orphaned skills, remediations, or st
     '.agents/hooks/pre-compact.mjs',
     '.agents/hooks/track-reads.mjs',
     '.agents/hooks/gate-reads.mjs',
+    '.agents/hooks/heavy-command-guard.mjs',
     '.agents/hooks/audit-rules.mjs',
     ...fs.readdirSync(path.join(REPO_ROOT, '.agents/hooks/lib')).map((f) => `.agents/hooks/lib/${f}`),
     ...fs.readdirSync(path.join(REPO_ROOT, '.agents/hooks/rules')).map((f) => `.agents/hooks/rules/${f}`),
@@ -312,6 +314,44 @@ test('4. Idempotent installer (2x runs, preserves existing configs, --check, --u
     assert.equal(fs.readFileSync(path.join(tmp, 'CLAUDE.md'), 'utf8').includes('BEGIN AGENT-SKILLS'), false);
     assert.match(fs.readFileSync(path.join(tmp, 'CLAUDE.md'), 'utf8'), /Keep me\./);
     assert.match(fs.readFileSync(path.join(tmp, '.git', 'hooks', 'pre-commit'), 'utf8'), /existing hook/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('5. Machine budget guard (OPS-06): heavy commands outside the budget ask, everything else passes silently', () => {
+  const budget = { ...defaultBudget(8), maxJobs: 2 };
+  const plenty = { freeDiskGB: 100, freeRamGB: 12, heavyJobsRunning: 0 };
+  const light = evaluateCommand('git status && cargo test -p app --lib', budget, plenty);
+  assert.deepEqual(light, { heavy: false, reasons: [] });
+
+  const unscoped = evaluateCommand('cargo mutants -p app -j 3', budget, plenty);
+  assert.equal(unscoped.heavy, true);
+  assert.equal(unscoped.reasons.length, 3, unscoped.reasons.join(' | '));
+
+  const scoped = evaluateCommand('cargo mutants --in-diff fase.diff --timeout 300 -j 1', budget, plenty);
+  assert.deepEqual(scoped.reasons, []);
+  assert.deepEqual(evaluateCommand('cargo mutants --list', budget, { freeDiskGB: 1, freeRamGB: 1, heavyJobsRunning: 3 }).reasons, []);
+
+  const starved = evaluateCommand('cargo test --workspace', budget, { freeDiskGB: 8, freeRamGB: 2, heavyJobsRunning: 1 });
+  assert.equal(starved.reasons.length, 3, starved.reasons.join(' | '));
+  assert.equal(evaluateCommand('docker compose up -d --build', budget, { freeDiskGB: 8, freeRamGB: 12, heavyJobsRunning: 0 }).reasons.length, 1);
+
+  const tmp = makeTempProject();
+  try {
+    fs.mkdirSync(path.join(tmp, '.agents', 'hooks', 'lib'), { recursive: true });
+    for (const f of ['heavy-command-guard.mjs', 'manifest.json', 'lib/harness.mjs', 'lib/machine-budget.mjs']) {
+      fs.copyFileSync(path.join(REPO_ROOT, '.agents', 'hooks', f), path.join(tmp, '.agents', 'hooks', f));
+    }
+    const ev = (command) => ({ hook_event_name: 'PreToolUse', tool_name: 'Bash', session_id: 'mb', cwd: tmp, tool_input: { command } });
+    const ask = runHookScript('.agents/hooks/heavy-command-guard.mjs', ev('cargo mutants'), tmp);
+    assert.equal(ask.status, 0);
+    assert.equal(JSON.parse(ask.stdout).hookSpecificOutput.permissionDecision, 'ask');
+    const quiet = runHookScript('.agents/hooks/heavy-command-guard.mjs', ev('ls -la'), tmp);
+    assert.equal(quiet.status, 0);
+    assert.equal(quiet.stdout.trim(), '');
+    fs.writeFileSync(path.join(tmp, '.agents', 'machine-budget.json'), JSON.stringify({ mode: 'off' }));
+    assert.equal(runHookScript('.agents/hooks/heavy-command-guard.mjs', ev('cargo mutants'), tmp).stdout.trim(), '');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

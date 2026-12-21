@@ -83,13 +83,17 @@
         ".agents/skills/ui-motion-ergonomics/SKILL.md",
         ".agents/skills/ui-ux-core/SKILL.md",
         ".agents/skills/ui-ux-pro-max/SKILL.md",
-        ".agents/skills/web-design-guidelines/SKILL.md"
+        ".agents/skills/web-design-guidelines/SKILL.md",
+        ".agents/skills/mobile-nav-menu/SKILL.md",
+        ".agents/skills/social-hub/SKILL.md"
       ],
       "remediations": [
         "prompts/remediation/39-design-baseline.md",
         "prompts/remediation/44-ui-ux-core.md",
         "prompts/remediation/45-ui-motion-ergonomics.md",
-        "prompts/remediation/46-ui-anti-slop-audit.md"
+        "prompts/remediation/46-ui-anti-slop-audit.md",
+        "prompts/remediation/47-mobile-nav-menu.md",
+        "prompts/remediation/48-social-hub.md"
       ]
     },
     "security": {
@@ -196,7 +200,8 @@
       "requiredReads": [
         ".agents/skills/container-vps-hardening/SKILL.md",
         ".agents/skills/destructive-operations/SKILL.md",
-        ".agents/skills/containerize-shared-host/SKILL.md"
+        ".agents/skills/containerize-shared-host/SKILL.md",
+        ".agents/skills/machine-budget/SKILL.md"
       ],
       "ruleModules": [
         "ops-devops.mjs"
@@ -206,13 +211,17 @@
         ".agents/skills/container-vps-hardening/SKILL.md",
         ".agents/skills/containerize-shared-host/SKILL.md",
         ".agents/skills/destructive-operations/SKILL.md",
-        ".agents/skills/monitoring-incident/SKILL.md"
+        ".agents/skills/machine-budget/SKILL.md",
+        ".agents/skills/monitoring-incident/SKILL.md",
+        ".agents/skills/rust-web-stack/SKILL.md"
       ],
       "remediations": [
         "prompts/remediation/20-monitoring-backups-incident.md",
         "prompts/remediation/23-container-traefik-vps.md",
         "prompts/remediation/26-origin-lockdown.md",
-        "prompts/remediation/40-destructive-operations.md"
+        "prompts/remediation/40-destructive-operations.md",
+        "prompts/remediation/50-rust-web-stack.md",
+        "prompts/remediation/51-machine-budget.md"
       ]
     },
     "testing": {
@@ -222,6 +231,8 @@
         "**/__tests__/**/*.{ts,tsx,js,mjs,cjs}",
         "**/test_*.py",
         "**/*_test.{go,py}",
+        "**/tests/**/*.rs",
+        "**/*_tests.rs",
         "**/*Test.{php,java,kt}",
         "**/*Tests.{php,java,kt,cs}",
         "**/jest.config.*",
@@ -260,7 +271,9 @@
         "**/*analytics*.{ts,tsx,js,mjs}",
         "**/*gtag*.{ts,tsx,js}",
         "**/*adsense*.{ts,tsx,js}",
-        "**/*{login,register,admin,404,checkout}*.{tsx,jsx,html,vue,svelte}"
+        "**/*{login,register,admin,404,checkout}*.{tsx,jsx,html,vue,svelte}",
+        "**/llms*.txt",
+        "**/security.txt"
       ],
       "ignorePatterns": [],
       "requiredReads": [
@@ -275,12 +288,14 @@
         ".agents/skills/google-adsense/SKILL.md",
         ".agents/skills/google-analytics/SKILL.md",
         ".agents/skills/growth-baseline/SKILL.md",
-        ".agents/skills/seo-search-console/SKILL.md"
+        ".agents/skills/seo-search-console/SKILL.md",
+        ".agents/skills/ai-crawlers-geo/SKILL.md"
       ],
       "remediations": [
         "prompts/remediation/27-google-analytics.md",
         "prompts/remediation/28-google-adsense.md",
-        "prompts/remediation/29-seo-search-console.md"
+        "prompts/remediation/29-seo-search-console.md",
+        "prompts/remediation/49-ai-crawlers-geo.md"
       ]
     },
     "integrations": {

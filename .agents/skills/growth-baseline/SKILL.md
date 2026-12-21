@@ -38,6 +38,7 @@ Decision guide:
 | Monetize website content | AdSense on content pages, with a Google-certified consent platform for EEA, UK and Switzerland visitors | `google-adsense` |
 | Monetize a mobile app | Mobile ads SDK, not AdSense | `android-hardening`, `age-gate` |
 | Be found in Google | Technical eligibility plus Search Console monitoring | `seo-search-console` |
+| Be found and cited by AI assistants | Per-class AI bot policy, server-rendered citable content, one entity, verified bot logging | `ai-crawlers-geo` |
 | Any of the above for minors or unknown ages | Age policy first | `age-gate` |
 
 Skill index:
@@ -47,6 +48,7 @@ Skill index:
 | `google-analytics` | GA4 and Tag Manager: Consent Mode, PII in URLs and events, retention, property hygiene |
 | `google-adsense` | AdSense policy, ads.txt, consent platform, placements, invalid traffic, layout shift |
 | `seo-search-console` | robots, sitemaps, canonicals, status codes, rendering, structured data, vitals, Search Console |
+| `ai-crawlers-geo` | AI bot classes in robots, hard blocks, bot verification and logs, AI referrals, entity, llms.txt, security.txt, IndexNow |
 
 ## Detection
 
@@ -69,4 +71,4 @@ Evidence per skill; plus a clean-browser run with consent rejected showing no Go
 
 ## Remediation Prompt
 
-`prompts/remediation/27-google-analytics.md`, `prompts/remediation/28-google-adsense.md` and `prompts/remediation/29-seo-search-console.md`
+`prompts/remediation/27-google-analytics.md`, `prompts/remediation/28-google-adsense.md` `prompts/remediation/29-seo-search-console.md` and `prompts/remediation/49-ai-crawlers-geo.md`

@@ -12,7 +12,7 @@
 [ Core Agent Governance ]   ───▶ AGENTS.md (Root Guidelines & Knowledge Map)
                                        │
                                        ▼
-[ Reusable Skill Library ]  ───▶ .agents/skills/<skill-name>/SKILL.md (27 Universal + 45 Guardrail + 10 Third-Party)
+[ Reusable Skill Library ]  ───▶ .agents/skills/<skill-name>/SKILL.md (27 Universal + 50 Guardrail + 10 Third-Party)
                                        │
                                        ▼
 [ Deterministic Enforcement ] ─▶ .agents/hooks/ (Read-Before-Write gate, 85 static rules, pre-compact, Git pre-commit)
@@ -112,6 +112,6 @@ Guardrail skills are grouped in nine packs (`legal`, `security`, `ops`, `quality
 
 Around the skills sit the deterministic and heuristic tools that make them enforceable:
 - **Node.js Compliance & Sync Layer (`.agents/hooks/`, `.agents/install.mjs`, `.agents/sync.mjs`)**: blocking `Read-Before-Write` domain gate, 85 deterministic static rules across 10 domains (`audit-rules.mjs`), `pre-compact.mjs` memory flush, multi-agent installer, and bidirectional Hub-and-Spoke sync (`pull`, `promote`, `status`).
-- **Bash Audit & Maintenance Tools (`scripts/`)**: `scan.sh` (heuristic detection), `red-green.sh` (fail-to-pass proof), `skill-sync.sh` (project skills versus code and base controls), `install.sh`, `validate.sh`, `gen-catalog.sh`, `harvest.sh`, and 47 one-shot remediation prompts (gitignored on install).
+- **Bash Audit & Maintenance Tools (`scripts/`)**: `scan.sh` (heuristic detection), `red-green.sh` (fail-to-pass proof), `mutate-one.py` (manual single-fault check with a fresh timestamp), `skill-sync.sh` (project skills versus code and base controls), `install.sh`, `validate.sh`, `gen-catalog.sh`, `harvest.sh`, and 49 one-shot remediation prompts (gitignored on install).
 
 Knowledge flows both ways: base to project through `install.mjs` / `sync.mjs pull` (or `install.sh`), and project to base through `sync.mjs promote` or `harvest.sh`. Operating guide: `docs/getting-started.md`.

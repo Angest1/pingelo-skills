@@ -12,7 +12,7 @@ Guardrail skills are the second kind of skill in this library. They exist becaus
 | Anatomy | 12 sections (`docs/skill-authoring.md`) | 8 sections (below) |
 | Frontmatter | `name`, `description` | plus `metadata.kind: guardrail`, `metadata.pack` |
 | Registry | `AGENTS.md`, `templates/AGENTS.md`, README | listed in a router skill; routers are registered in the three files |
-| Count in README | "27 Universal Skills" | "45 Guardrail Skills" |
+| Count in README | "27 Universal Skills" | "50 Guardrail Skills" |
 
 ## Anatomy (enforced by `scripts/validate.sh`)
 

@@ -36,6 +36,8 @@ Defining or revising the test strategy; configuring CI, reports or coverage; pre
 | TST-02.14 | Tests are reviewed like production code with the checklist below; machine-generated tests get the same scrutiny, including the fail-to-pass proof | H |
 | TST-02.15 | Release evidence bundles pass, fail and skip counts, coverage, mutation score for critical modules, known failures with waivers, and sign-off, stored with the release | H |
 | TST-02.16 | Every deviation (skipped critical test, accepted failure, lowered threshold) has a written waiver with justification, risk owner and expiry; expired waivers fail the gate | M |
+| TST-02.17 | QA and end-to-end scripts are idempotent: two runs in a row on the same environment give the same result. They create unique data per run (identifiers, tax ids, emails), account for rate limits on login and forms, and restart the service when configuration is cached at startup | H |
+| TST-02.18 | When the source of truth is a spreadsheet whose formula cells carry no cached values, expected values come from an independent reproduction of the sheet (a script that does not share code with production) and are frozen as literals in the test, with the script kept beside the test data | H |
 
 Review checklist for tests (use in code review):
 

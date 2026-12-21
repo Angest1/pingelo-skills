@@ -39,6 +39,10 @@ Writing or changing a test, fixture, snapshot, mock or test helper; fixing a fai
 | TST-01.14 | Property-based or boundary-driven tests cover input spaces where examples are insufficient (parsers, calculations, serialization, state machines); seeds are logged so failures reproduce | M |
 | TST-01.15 | Reported test status is only what was observed in this session: counts, duration and exit code come from the runner's own output; reports are never written or edited by hand; "not run" is stated when not run | C |
 | TST-01.16 | Test configuration is not weakened to obtain green: discovery patterns, ignore lists, `passWithNoTests`, `continue-on-error`, shell fallbacks that force success, retries, thresholds and coverage excludes change only with a recorded decision; a run that executes zero tests fails | C |
+| TST-01.17 | Mutation runs during a phase cover only that phase's change (`cargo mutants --in-diff`, Stryker `--incremental`, Infection `--git-diff-filter`, PIT `scmMutationCoverage`), with a per-mutant timeout and a total deadline, run in series by the orchestrator inside the machine budget (`machine-budget`). A whole-crate or whole-project run is reserved for a scheduled final audit of critical modules, selected by file | H |
+| TST-01.18 | A manual single-fault check restores the file with a fresh modification time (`touch`, `os.utime`), because incremental build tools decide by timestamp and otherwise keep running the mutated binary. The unmutated suite runs before and after each batch of faults, and both runs must pass | H |
+| TST-01.19 | When several agents share one working tree, fail-to-pass proof and the phase commit happen in an isolated worktree that holds the base commit plus only the phase's files; the commit then adds those paths one by one, never `git add -A` | H |
+| TST-01.20 | Work delivered in phases, milestones or stages is committed and proved one stage at a time: a base commit before the first stage, then for every stage its own commit with a `red-green.sh --base <previous stage commit>` PASS recorded, before the next stage starts. Stages built back to back with no commits and no fail-to-pass proof are a defect, even if the final suite is green | C |
 
 Skill index:
 
@@ -61,8 +65,10 @@ Manual single-fault check, for tests of existing behavior (no production change 
 1. Pick the line the test claims to protect.
 2. Break it temporarily: flip an operator or boundary, return a constant, drop a call, swap an argument.
 3. Run the test: it must fail on an assertion about that behavior.
-4. Restore the file (`git checkout -- <file>`); never leave mutated code.
+4. Restore the file (`git checkout -- <file>`) and give it a fresh modification time (TST-01.18); never leave mutated code.
 5. Record the fault and the failing assertion in the change report.
+
+`bash`-free helper: `python .agents/audit/mutate-one.py <file> <old text> <new text> <test command>` applies one fault (the old text must be unique), runs the command, restores the file with a fresh timestamp and prints `RED`, `SURVIVED` or `NO-BUILD`. Run the unmutated command before and after a batch.
 
 Oracle independence. Derive expected values from the acceptance criteria, hand-worked examples, published test vectors, a reference implementation or invariants (property tests, metamorphic relations). If a test needs production logic to compute its expected value, the test is checking the code against itself.
 
@@ -78,6 +84,10 @@ When a test fails after a change, decide which case applies and say so in the co
 Doubles. Prefer in-memory fakes and real adapters in disposable environments over interaction mocks; mock at the boundary only; keep fakes honest with contract tests.
 
 Mutation testing on the diff (examples; choose the project's tool): Stryker (`npx stryker run --incremental`, `thresholds.break`), Infection for PHP (`--git-diff-filter=AM --min-msi=...`), mutmut for Python, PIT for the JVM (`scmMutationCoverage`), cargo-mutants (`--in-diff`), gremlins for Go. Start with a break threshold the team can meet on new code and raise it for critical modules (auth, payments, money, data integrity, security controls).
+
+Phase-sized mutation run for a large Rust crate (TST-01.17): `git diff <base> > phase.diff`, then `CARGO_BUILD_JOBS=2 CARGO_PROFILE_DEV_DEBUG=0 cargo mutants --in-diff phase.diff --timeout 300 -j 1`, with the scratch directory on a drive with room. Each surviving mutant becomes a test (proved with the single-fault helper) or a documented equivalent mutant.
+
+Isolated fail-to-pass (TST-01.19): `git worktree add --detach <dir> <base>`, copy the phase's files listed in its handoff, run the checks and `red-green.sh --base <base>` there, then commit the same paths in the main tree and `git worktree remove` the copy.
 
 Async tests: `await expect(promise).resolves...`, `return` the promise, or declare the expected assertion count; never assert inside a `catch` that may not execute.
 

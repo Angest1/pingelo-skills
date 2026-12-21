@@ -5,6 +5,39 @@ All notable changes to `pingelo-skills` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-21
+
+### Added
+- **`machine-budget` guardrail (`ops` pack, OPS-06.1 to OPS-06.11)**: heavy local work (workspace builds, test suites, mutation runs, container builds) runs inside a budget. It covers one heavy job at a time across all sessions and agents, capped parallelism, free RAM and disk checked before launch, bounded build output (package-scoped clean past a threshold), resource failures recognized (no diagnostic, `ENOSPC`, killed linker) and rerun once with less parallelism, phase sessions that do not launch long jobs, and safety blocks that are never worked around. Limits live in the optional `.agents/machine-budget.json`. Required read of the `ops-devops` domain. Remediation prompt `51-machine-budget.md`.
+- **`heavy-command-guard.mjs` hook** (PreToolUse on `Bash|PowerShell`, Gemini `run_shell_command`, Cursor `beforeShellExecution`): before a heavy command that breaks the budget (unscoped `cargo mutants` or one without `--timeout`, `-j` above the cap, low RAM or disk, another mutation run active), Claude Code asks the user. Other agents get a warning. It never blocks. Wired by the installer and covered by test 5 of `test-hooks.mjs`.
+- **`scripts/audit/mutate-one.py`**: manual single-fault check that restores the file byte for byte with a fresh timestamp and prints `RED`, `SURVIVED` or `NO-BUILD`.
+- **`ui-ux-core/scripts/scroll-overlap-audit.mjs`** and **`tracking-consent/scripts/consent-check.mjs`**: passive headless Chrome audits with no dependencies. The first finds text collisions and sideways overflow per scroll step, skipping pairs in different fixed or sticky layers and measuring inline text by its line boxes. The second checks the banner layout, that reject and accept are equally prominent, that no third-party host is contacted after reject, that consent defaults to denied, and that no email, token or click id leaks.
+- **`phase-orchestration/agent-clis.md`**: known quirks of `agy`, `codex exec` and orchestrated Claude Code sessions.
+
+### Changed
+- **`test-integrity`**: TST-01.17, mutation runs per phase cover only the phase's diff (`--in-diff` and equivalents), with a per-mutant timeout and a total deadline, run in series by the orchestrator. TST-01.18, a manual fault restores the file with a fresh modification time, and the suite runs before and after the batch. TST-01.19, isolated worktree for fail-to-pass proof and path-by-path commits when agents share a tree. TST-01.20, phased work starts from a base commit and every stage closes with its own commit and `red-green.sh` PASS before the next one starts.
+- **`test-evidence`**: TST-02.17, idempotent QA scripts. TST-02.18, spreadsheet oracles without cached values are reproduced independently and frozen as literals.
+- **`phase-orchestration`**:
+  - New guardrail "Commit and prove every phase", plus a validation check on `git log`.
+  - Reference material out of version control before the base commit.
+  - Multi-agent rules 12 to 18: recorded autonomy mode with stop points intact, shared files edited in order, heavy verification owned by the orchestrator, the orchestrator's own visual gate, session continuity (handoff, durable helper scripts, a start prompt, sub-session notices go only to their parent), agent CLI quirks, safety blocks stand.
+- **`ui-ux-core`**: DSN-01.11, scroll-overlap audit at 360, 390, 414 and 1440 px in every theme, run by the reviewer.
+- **`tracking-consent`**: LEG-03.10, automated consent banner check.
+- **`containerize-shared-host`**: list running containers first, leave other projects untouched, use an alternate port from configuration.
+- **`testing` domain**: Rust test files (`**/tests/**/*.rs`, `**/*_tests.rs`) now trigger the testing required reads.
+
+## [1.1.0] - 2026-12-20
+
+### Added
+- **`mobile-nav-menu` guardrail (`design` pack, DSN-04.1 to DSN-04.16)**: standard hamburger menu with a morphing three-line icon, card panel with staggered links and backdrop, focus trap and return, position-preserving scroll lock, Escape/backdrop close, desktop auto-close, `inert` when closed, 44 px targets, reduced motion and a no-JavaScript fallback; framework-agnostic reference module plus React notes. Remediation prompt `47-mobile-nav-menu.md`.
+- **`social-hub` guardrail (`design` pack, DSN-05.1 to DSN-05.15)**: floating contact and social dock of plain links (chat, social, phone, email) configured server-side, accessible names, 44 px targets, contrast-safe brand colors, no third-party widget scripts, never covering content, consent banners or the mobile menu. Remediation prompt `48-social-hub.md`.
+- Both listed in the `design-baseline` router and as gate entries in `rule-catalog.json`.
+- **`ai-crawlers-geo` guardrail (`growth` pack, SEO-02.1 to SEO-02.20)**: AI search and answer engine access and citability - per-class AI bot policy (search, training, user-triggered, scrapers), hard blocks for denied bots, bot identity verification and access log, AI referral channel, no cloaking or AI-directed manipulation, one entity, citable pages, `llms.txt` and Markdown alternates, RFC 9116 `security.txt`, IndexNow and honest off-site presence. Listed in `growth-baseline`; remediation prompt `49-ai-crawlers-geo.md`.
+- **`rust-web-stack` guardrail (`ops` pack, OPS-05.1 to OPS-05.16)**: traps of a server-rendered Rust stack learned in production - Cargo feature unification (`serde_json` `arbitrary_precision` hangs `chromiumoxide`), SQLite table rebuilds that cascade-delete children inside sqlx migrations, offline query metadata, money without floats, strict CSP templates with the Alpine.js CSP build and vendored htmx, timeouts, Chromium in hardened containers. Listed in `hardening-baseline`; remediation prompt `50-rust-web-stack.md`.
+
+### Changed
+- **`phase-orchestration`**: new "Multi-agent orchestration" section - executor, model and effort per phase; base commit before phase 1 for write-set audits; contracts before parallel backend and visual work; orchestrator-prepared inputs with license and hash; approval gate (storyboard plus prototype) before expensive visual work; quota rule (no retry loop, one retry after the reported reset, move executor after two windows); resume conversations; unattended permissions as a recorded user choice; decisions in question rounds; heavy generated artifacts outside git; promote lessons only after a gate.
+
 ## [1.0.0] - 2026-12-14
 
 ### Added

@@ -15,11 +15,11 @@ New here? Read the full walkthrough in [`docs/getting-started.md`](docs/getting-
 ## What It Does
 
 - **Proportional Workflow (Hybrid SDD + ODD)** — Every task enters through `adaptive-workflow`, routing read-only questions and small changes to lightweight inline flows while escalating schema, API, auth, payments, legal, or architectural work to Full SDD ([`docs/odd-hybrid.md`](docs/odd-hybrid.md)).
-- **82 Skills & 552 Checkable Controls** — **27 Universal Skills** (stack-agnostic engineering procedures), **45 Guardrail Skills** across 9 domain packs (with stable IDs, detection, and fix recipes), and **10 third-party skills** pinned in [`skills-lock.json`](skills-lock.json).
+- **87 Skills & 638 Checkable Controls** — **27 Universal Skills** (stack-agnostic engineering procedures), **50 Guardrail Skills** across 9 domain packs (with stable IDs, detection, and fix recipes), and **10 third-party skills** pinned in [`skills-lock.json`](skills-lock.json).
 - **Deterministic Compliance Hooks (`.agents/hooks/`)** — Zero-dependency Node.js (`>= 20`) hooks that turn advisory skills into blocking checks: a `Read-Before-Write` domain gate, **85 static audit rules** across 10 domains, and Git `pre-commit` enforcement.
 - **Persistent Project Memory** — A 3-layer anti-rot memory system owned by each repo (`.agents/memory/MEMORY.md`, typed `topics/*.md`, and gitignored `.agents/local/HANDOFF.md`) with pre-compaction flush (`pre-compact.mjs`) and 7 automated hygiene rules.
 - **Bidirectional Hub-and-Spoke Sync** — Keep multiple repositories updated from one hub with 3-way `pull` (never overwriting local customizations or project skills), `promote` generic improvements back with anti-leak checks, and track project-specific adaptations as living skills ([`docs/living-skills.md`](docs/living-skills.md)).
-- **Audits, Remediation & Templates** — **47 one-shot remediation prompts** ([`prompts/remediation/`](prompts/remediation/README.md), gitignored on install), a heuristic scanner (`scripts/audit/scan.sh`), fail-to-pass test proof (`scripts/audit/red-green.sh`), and **14 templates** (`templates/`).
+- **Audits, Remediation & Templates** — **52 one-shot remediation prompts** ([`prompts/remediation/`](prompts/remediation/README.md), gitignored on install), a heuristic scanner (`scripts/audit/scan.sh`), fail-to-pass test proof (`scripts/audit/red-green.sh`), and **14 templates** (`templates/`).
 
 ---
 
@@ -84,7 +84,7 @@ Cross-machine override: set `AGENTS_HUB_PATH` (hub path) or `AGENTS_REGISTRY_PAT
 ## Skills & Packs
 
 - **27 Universal Skills** — Stack-agnostic procedures from discovery and specs to debugging, testing, review, memory, and release.
-- **45 Guardrail Skills in 9 Packs** — `legal` (9), `security` (13 + 1 third-party), `ops` (4), `quality` (2), `growth` (4), `integrations` (5), `mobile` (1), `desktop` (3), and `design` (4 + 9 third-party). Full control list in [`docs/control-catalog.md`](docs/control-catalog.md).
+- **50 Guardrail Skills in 9 Packs** — `legal` (9), `security` (13 + 1 third-party), `ops` (6), `quality` (2), `growth` (5), `integrations` (5), `mobile` (1), `desktop` (3), and `design` (6 + 9 third-party). Full control list in [`docs/control-catalog.md`](docs/control-catalog.md).
 - **10 Third-Party Skills** — Vendored and hash-verified via [`skills-lock.json`](skills-lock.json) and credited in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
 
 <details>
@@ -150,9 +150,9 @@ pingelo-skills/
 │   ├── install.mjs            # Cross-platform installer (Claude, Gemini, Cursor, Git)
 │   ├── sync.mjs               # Hub-and-Spoke sync CLI (migrate, status, pull, promote)
 │   ├── hooks/                 # Blocking Read-Before-Write gate + 85 static rules + pre-compact
-│   ├── skills/                # 82 skills (27 universal, 45 guardrail, 10 third-party)
+│   ├── skills/                # 87 skills (27 universal, 50 guardrail, 10 third-party)
 │   └── test-*.mjs             # Automated node:test suites (hooks, memory, sync)
-├── prompts/remediation/       # 47 one-shot audit & fix prompts for existing repos
+├── prompts/remediation/       # 51 one-shot audit & fix prompts for existing repos
 ├── scripts/                   # Bash installer, validate.sh, scan.sh, red-green.sh, skill-sync.sh, harvest.sh
 ├── templates/                 # 14 SDD, ODD, compliance, and project-skill templates
 ├── docs/                      # Guides, methodology, control catalog, and checklists
@@ -170,7 +170,7 @@ pingelo-skills/
 | [`docs/sdd.md`](docs/sdd.md) | Full Specification-Driven Development methodology |
 | [`docs/living-skills.md`](docs/living-skills.md) | Project skills, `skill-sync.sh`, and promoting lessons upstream |
 | [`docs/guardrail-skills.md`](docs/guardrail-skills.md) | Guardrail anatomy, control IDs, severity levels, and routers |
-| [`docs/control-catalog.md`](docs/control-catalog.md) | Generated index of all 552 guardrail controls |
+| [`docs/control-catalog.md`](docs/control-catalog.md) | Generated index of all 619 guardrail controls |
 | [`docs/distribution.md`](docs/distribution.md) | Managing installations and updates across multiple repos |
 | [`prompts/remediation/README.md`](prompts/remediation/README.md) | Running one-shot remediation prompts on brownfield projects |
 | [`docs/philosophy.md`](docs/philosophy.md) | Design principles, [`architecture`](docs/architecture.md), [`adoption`](docs/adoption.md), [`skill-authoring`](docs/skill-authoring.md), [`agnosticism-audit`](docs/agnosticism-audit.md), and [`legal-ops-checklist`](docs/legal-ops-checklist.md) |
