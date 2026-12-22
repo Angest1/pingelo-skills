@@ -13,6 +13,22 @@ export const MANAGED_ROOTS = [
   '.agents/sync.mjs',
 ];
 
+// Hub folders installed under another path in a project. Lock keys always use the project path.
+export const MAPPED_ROOTS = [
+  { hub: 'scripts/audit', project: '.agents/audit' },
+  { hub: 'prompts/remediation', project: '.agents/remediation' },
+];
+
+// Absolute path in the hub of a managed file named by its project path.
+export function hubSourcePath(hubDir, relPosix) {
+  for (const m of MAPPED_ROOTS) {
+    if (relPosix === m.project || relPosix.startsWith(`${m.project}/`)) {
+      return path.join(hubDir, m.hub, relPosix.slice(m.project.length + 1));
+    }
+  }
+  return path.join(hubDir, relPosix);
+}
+
 const EXCLUDED_SEGMENTS = new Set(['.state', 'local', 'memory', '__pycache__', '.git', 'node_modules']);
 
 export function toPosixRel(rootDir, absPath) {
@@ -123,6 +139,20 @@ export function listManagedFiles(rootDir, opts = {}) {
       walk(abs);
     }
   }
+  const isHub = opts.isHub ?? isHubDirectory(rootDir);
+  for (const m of MAPPED_ROOTS) {
+    const abs = path.join(rootDir, isHub ? m.hub : m.project);
+    if (!fs.existsSync(abs) || !fs.statSync(abs).isDirectory()) continue;
+    const before = new Set(Object.keys(map));
+    walk(abs);
+    if (!isHub) continue;
+    // Re-key hub paths (scripts/audit/x) to their project paths (.agents/audit/x).
+    for (const rel of Object.keys(map)) {
+      if (before.has(rel) || !rel.startsWith(`${m.hub}/`)) continue;
+      map[`${m.project}/${rel.slice(m.hub.length + 1)}`] = map[rel];
+      delete map[rel];
+    }
+  }
   return map;
 }
 
@@ -187,7 +217,7 @@ export function buildLockfile({ hubDir, packs = 'all', fileHashes }) {
     syncedShortCommit: head ? head.shortSha : 'uncommi',
     syncedAt: new Date().toISOString(),
     packs: packs || 'all',
-    managedRoots: [...MANAGED_ROOTS],
+    managedRoots: [...MANAGED_ROOTS, ...MAPPED_ROOTS.map((m) => m.project)],
     files: fileHashes,
   };
 }

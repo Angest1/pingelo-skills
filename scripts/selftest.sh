@@ -55,11 +55,16 @@ check "mirror includes project skills"      test -f "$P4/.claude/skills/mine/SKI
 timeout 120 bash "$LIB/scripts/install.sh" --target "$P4" --skills grill-me >/dev/null 2>&1
 check "deselected skill stays tracked"      grep -q '^skill:animate=' "$P4/.agents/pingelo.lock"
 o=$(timeout 120 bash "$LIB/scripts/install.sh" --target "$P4" --packs design --dry-run 2>&1)
-check "design pack resolves third-party"    test "$(grep -c 'would install' <<< "$o")" -eq 8
+# Expected: own skills declaring pack design plus third-party skills pinned to the design pack.
+own_design=$(grep -lx '  pack: design' "$LIB"/.agents/skills/*/SKILL.md | wc -l)
+tp_design=$(grep -c '"pack": "design"' "$LIB/skills-lock.json")
+check "design pack resolves third-party"    test "$(grep -c 'would install' <<< "$o")" -eq "$((own_design + tp_design))"
 check "design pack includes the router"     has "$o" 'design-baseline'
 
 echo "== third-party.sh"
-L2="$T/lib2"; mkdir -p "$L2/.agents/skills"; cp "$LIB/skills-lock.json" "$L2/"; cp -R "$LIB/.agents/skills/"{animate,animation-performance,emil-design-eng,frontend-design,review-animations,web-design-guidelines,impeccable,security-audit} "$L2/.agents/skills/"
+# Copy every skill pinned in skills-lock.json, so the list never goes stale when a third-party skill is added.
+L2="$T/lib2"; mkdir -p "$L2/.agents/skills"; cp "$LIB/skills-lock.json" "$L2/"
+for s in $(grep -oE '^    "[a-z0-9-]+": \{' "$LIB/skills-lock.json" | grep -oE '[a-z0-9-]+'); do cp -R "$LIB/.agents/skills/$s" "$L2/.agents/skills/"; done
 check "verify passes on pristine copies"    env LIB_ROOT="$L2" bash "$LIB/scripts/third-party.sh" verify
 sed -i 's/$/\r/' "$L2/.agents/skills/animation-performance/SKILL.md"
 check "CRLF checkout is not tampering"      env LIB_ROOT="$L2" bash "$LIB/scripts/third-party.sh" verify

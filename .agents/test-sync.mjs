@@ -322,3 +322,36 @@ test('3. migrate & pull never lock or delete project-owned skills (even with sta
     fs.rmSync(sandbox, { recursive: true, force: true });
   }
 });
+
+test('4. pull updates hub scripts/audit into the project .agents/audit (mapped root) and records it in the lock', () => {
+  const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'pingelo-sync-audit-'));
+  const env = { AGENTS_REGISTRY_PATH: path.join(sandbox, 'registry.json') };
+  try {
+    const hubDir = createTempHub(sandbox);
+    const hubSync = path.join(hubDir, '.agents', 'sync.mjs');
+    fs.mkdirSync(path.join(hubDir, 'scripts', 'audit'), { recursive: true });
+    fs.writeFileSync(path.join(hubDir, 'scripts', 'audit', 'check.sh'), 'echo v1\n', 'utf8');
+    git(hubDir, ['add', '.']);
+    git(hubDir, ['commit', '-q', '-m', 'audit v1']);
+    const spokeDir = path.join(sandbox, 'spoke');
+    initGitRepo(spokeDir, 'main');
+    assert.equal(runNode(hubSync, ['migrate', spokeDir, '--agents=claude'], hubDir, env).status, 0);
+    const local = path.join(spokeDir, '.agents', 'audit', 'check.sh');
+    assert.equal(fs.readFileSync(local, 'utf8'), 'echo v1\n', 'install copies scripts/audit');
+
+    fs.writeFileSync(path.join(hubDir, 'scripts', 'audit', 'check.sh'), 'echo v2\n', 'utf8');
+    fs.writeFileSync(path.join(hubDir, 'scripts', 'audit', 'new.py'), 'print(1)\n', 'utf8');
+    git(hubDir, ['add', '.']);
+    git(hubDir, ['commit', '-q', '-m', 'audit v2']);
+    const pull = runNode(hubSync, ['pull', spokeDir], hubDir, env);
+    assert.equal(pull.status, 0, pull.stderr);
+    assert.equal(fs.readFileSync(local, 'utf8'), 'echo v2\n', 'pull updates a mapped file');
+    assert.ok(fs.existsSync(path.join(spokeDir, '.agents', 'audit', 'new.py')), 'pull adds a new mapped file');
+    const lock = JSON.parse(fs.readFileSync(path.join(spokeDir, '.agents', 'skills-lock.json'), 'utf8'));
+    assert.ok(lock.files['.agents/audit/new.py'], 'lock records the project path');
+    assert.equal(lock.files['scripts/audit/new.py'], undefined, 'lock never records the hub path');
+    assert.equal(fs.existsSync(path.join(spokeDir, 'scripts')), false, 'nothing is written under the project scripts/');
+  } finally {
+    fs.rmSync(sandbox, { recursive: true, force: true });
+  }
+});

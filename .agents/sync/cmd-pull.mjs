@@ -5,6 +5,7 @@ import { branchExists, createBranch, getHeadCommit, isGitRepo, isWorktreeClean }
 import {
   buildLockfile,
   computeThreeWayDiff,
+  hubSourcePath,
   listManagedFiles,
   readLockfile,
   writeLockfile,
@@ -118,7 +119,7 @@ function pullSingleProject({ projectDir, hubPath, dryRun, branch, force }) {
   const nextFiles = { ...(lock.files || {}) };
 
   for (const item of [...toUpdate, ...toAdd]) {
-    const src = path.join(hubPath, item.relPath);
+    const src = hubSourcePath(hubPath, item.relPath);
     const dest = path.join(absProject, item.relPath);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.copyFileSync(src, dest);
@@ -153,7 +154,7 @@ function pullSingleProject({ projectDir, hubPath, dryRun, branch, force }) {
 
   for (const item of conflicts) {
     const dest = path.join(absProject, item.relPath);
-    const src = path.join(hubPath, item.relPath);
+    const src = hubSourcePath(hubPath, item.relPath);
     if (force) {
       if (fs.existsSync(dest)) {
         const bak = path.join(forceBackupDir, item.relPath);

@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { hashFileNormalized, toPosixRel } from './lockfile.mjs';
+import { hashFileNormalized, hubSourcePath, toPosixRel } from './lockfile.mjs';
 
 const LEGACY_SCAN_DIRS = [
   '.agents/skills',
@@ -54,7 +54,7 @@ function findDifferingLegacyFiles(projectDir, hubDir) {
     for (const absFile of files) {
       const rel = toPosixRel(projectDir, absFile);
       const localHash = hashFileNormalized(absFile);
-      const hubCandidate = rel.startsWith('.agents/') ? path.join(hubDir, rel) : null;
+      const hubCandidate = rel.startsWith('.agents/') ? hubSourcePath(hubDir, rel) : null;
       const hubHash = hubCandidate && fs.existsSync(hubCandidate) ? hashFileNormalized(hubCandidate) : null;
       if (!hubHash || hubHash !== localHash) {
         differing.push({ rel, absFile, reason: hubHash ? 'modified-vs-hub' : 'local-only-or-legacy' });
