@@ -12,6 +12,7 @@ import {
   removeDelimitedBlock,
   upsertDelimitedBlock,
 } from './hooks/lib/installer-configs.mjs';
+import { writeClaudeCommands } from './sync/claude-commands.mjs';
 import { buildLockfile, listManagedFiles, writeLockfile } from './sync/lockfile.mjs';
 import { registerProject } from './sync/registry.mjs';
 
@@ -145,7 +146,10 @@ export function configureAgentBridges(targetDir, manifest, agents = ['claude', '
     '.agents/local/scripts/',
   ]);
   upsertDelimitedBlock(path.join(targetDir, 'AGENTS.md'), buildAgentBlock(manifest));
-  if (agents.includes('claude')) configureClaude(targetDir, manifest, false);
+  if (agents.includes('claude')) {
+    configureClaude(targetDir, manifest, false);
+    writeClaudeCommands(targetDir);
+  }
   if (agents.includes('gemini')) configureGemini(targetDir, manifest, false);
   if (agents.includes('cursor')) configureCursor(targetDir, manifest, false);
   if (agents.includes('git')) configureGitPreCommit(targetDir, false);
@@ -213,7 +217,10 @@ export function runInstall(argv = process.argv.slice(2)) {
 
   if (opts.uninstall) {
     removeDelimitedBlock(path.join(targetDir, 'AGENTS.md'));
-    if (opts.agents.includes('claude')) configureClaude(targetDir, manifest, true);
+    if (opts.agents.includes('claude')) {
+      configureClaude(targetDir, manifest, true);
+      writeClaudeCommands(targetDir, []);
+    }
     if (opts.agents.includes('gemini')) configureGemini(targetDir, manifest, true);
     if (opts.agents.includes('cursor')) configureCursor(targetDir, manifest, true);
     if (opts.agents.includes('git')) configureGitPreCommit(targetDir, true);

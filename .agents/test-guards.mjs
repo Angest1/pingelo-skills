@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { BACKUP_DIR_REL, HANDOFF_REL, KEEP_BACKUPS, backupHandoff, guardHandoffWrite } from './hooks/lib/handoff-guard.mjs';
 import { defaultBudget, evaluateCommand } from './hooks/lib/machine-budget.mjs';
+import { CLAUDE_COMMANDS, writeClaudeCommands } from './sync/claude-commands.mjs';
 
 function tempProject() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pingelo-guards-'));
@@ -74,4 +75,29 @@ test('4. Machine budget: mutate-switch.py is a heavy job; reading its help is no
   assert.match(evaluateCommand(run, budget, low).reasons.join(), /OPS-06\.1/);
   assert.deepEqual(evaluateCommand(run, budget, { ...low, freeDiskGB: 100 }), { heavy: true, reasons: [] });
   assert.equal(evaluateCommand('python .agents/audit/mutate-switch.py --help', budget, low).heavy, false);
+});
+
+test('5. Claude commands: pointers for installed skills only, project files untouched, stale ones removed', () => {
+  const root = tempProject();
+  try {
+    const skill = (n) => { fs.mkdirSync(path.join(root, '.agents', 'skills', n), { recursive: true }); fs.writeFileSync(path.join(root, '.agents', 'skills', n, 'SKILL.md'), 'x'); };
+    const file = (n) => path.join(root, '.claude', 'skills', n, 'SKILL.md');
+    ['grill-me', 'planning', 'code-review'].forEach(skill);
+    fs.mkdirSync(path.dirname(file('planning')), { recursive: true });
+    fs.writeFileSync(file('planning'), 'mine');
+    assert.deepEqual(writeClaudeCommands(root), { written: 2, kept: ['planning'] });
+    assert.match(fs.readFileSync(file('grill-me'), 'utf8'), /^---\nname: grill-me\ndescription: .+\n---\n[^]*\.agents\/skills\/grill-me\/SKILL\.md[^]*\$ARGUMENTS/);
+    assert.match(fs.readFileSync(file('pingelo-code-review'), 'utf8'), /\.agents\/skills\/code-review\/SKILL\.md/);
+    assert.equal(fs.existsSync(file('code-review')), false, 'the built-in /code-review is not shadowed');
+    assert.equal(fs.existsSync(file('security-audit')), false, 'its skill is not installed');
+    writeClaudeCommands(root, []);
+    assert.deepEqual(fs.readdirSync(path.join(root, '.claude', 'skills')), ['planning']);
+    assert.equal(fs.readFileSync(file('planning'), 'utf8'), 'mine');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('6. Claude commands: every entry points to a skill of this library', () => {
+  for (const c of CLAUDE_COMMANDS) assert.ok(fs.existsSync(new URL(`./skills/${c.skill}/SKILL.md`, import.meta.url)), c.skill);
 });

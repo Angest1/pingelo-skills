@@ -5,6 +5,11 @@ All notable changes to `pingelo-skills` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-22
+
+### Added
+- **Claude Code commands** (`.agents/sync/claude-commands.mjs`): install and `sync.mjs pull` write `/grill-me`, `/planning`, `/security-audit` and `/pingelo-code-review` into the project's `.claude/skills/`. Each is a short pointer to the skill in `.agents/skills/`, so nothing is duplicated. The review one carries a prefix because Claude Code ships its own `/code-review`. Skills with the same name that the project wrote are never touched. The other skills stay out on purpose: every command adds its description to every session.
+
 ## [1.4.0] - 2026-12-22
 
 ### Added
