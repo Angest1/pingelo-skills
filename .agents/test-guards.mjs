@@ -99,5 +99,8 @@ test('5. Claude commands: pointers for installed skills only, project files unto
 });
 
 test('6. Claude commands: every entry points to a skill of this library', () => {
-  for (const c of CLAUDE_COMMANDS) assert.ok(fs.existsSync(new URL(`./skills/${c.skill}/SKILL.md`, import.meta.url)), c.skill);
+  for (const c of CLAUDE_COMMANDS) {
+    assert.doesNotMatch(c.description, /: | #|^["'\[{&*!|>%@`]/, `${c.command}: the description must be a plain YAML value`);
+    assert.ok(fs.existsSync(new URL(`./skills/${c.skill}/SKILL.md`, import.meta.url)), c.skill);
+  }
 });
