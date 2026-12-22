@@ -192,7 +192,7 @@ test('2. Full Hub-and-Spoke E2E lifecycle: migrate, pull, 3-way conflict, leak-g
     // Resolve conflict cleanly using --force so we can test promote cleanly next
     const forcePull = runNode(path.join(projB, '.agents', 'sync.mjs'), ['pull', '--force'], projB, env);
     assert.equal(forcePull.status, 0, forcePull.stderr);
-    fs.unlinkSync(`${projBSkill}.hub-incoming`);
+    assert.equal(fs.existsSync(`${projBSkill}.hub-incoming`), false, 'pull --force must remove the stale .hub-incoming copy');
 
     // --- 2d. Anti-leak guard in promote ---
     const projBImpl = path.join(projB, '.agents', 'skills', 'implementation', 'SKILL.md');

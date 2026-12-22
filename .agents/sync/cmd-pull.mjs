@@ -156,6 +156,8 @@ function pullSingleProject({ projectDir, hubPath, dryRun, branch, force }) {
     const dest = path.join(absProject, item.relPath);
     const src = hubSourcePath(hubPath, item.relPath);
     if (force) {
+      // A forced resolution supersedes the copy a previous pull left for manual merge.
+      fs.rmSync(`${dest}.hub-incoming`, { force: true });
       if (fs.existsSync(dest)) {
         const bak = path.join(forceBackupDir, item.relPath);
         fs.mkdirSync(path.dirname(bak), { recursive: true });

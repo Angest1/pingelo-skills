@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **`sync.mjs pull` now updates `.agents/audit/` and `.agents/remediation/`** from the hub's `scripts/audit/` and `prompts/remediation/`. Before, only `install` copied them, so a project never received new or fixed audit scripts (`verify-phase.sh`, `mutate-batch.py`). Lock keys use the project path; `migrate` compares against the mapped hub path. New `test-sync` case 4.
+- **`sync.mjs pull --force`** removes the `.hub-incoming` copy that an earlier pull left for manual merge; it used to stay behind next to the resolved file. `test-sync` case 2 now asserts it instead of deleting it by hand.
 - **`selftest.sh`**: the design-pack count and the third-party copy list are derived from the skills and `skills-lock.json` instead of fixed numbers (they had gone stale at 8 skills; the pack now resolves 15). 61 of 61 pass.
 - **`test-memory` latency check**: one warm-up, then the median of 3 spawns, minus a bare Node start measured the same way. It measured Node's own start-up (about 55 ms on Windows) as hook cost and failed at random; the 100 ms and 150 ms budgets are unchanged.
 
