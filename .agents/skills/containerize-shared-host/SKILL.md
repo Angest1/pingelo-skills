@@ -95,7 +95,7 @@ bash .agents/audit/scan.sh compose
 - 502 from the proxy: the upstream alias or internal port does not match; check the web server config alias and the router's service port.
 - 404 from the proxy: router rule, hostname, slug, network label or `traefik.enable` is wrong; labels apply only after the container is recreated.
 - Certificate not issued: DNS does not point to the host, ports are blocked, or the CDN mode interferes with the challenge.
-- Failed deploy: redeploy the previous image tag; migrations are not auto-reverted, so keep them backward compatible (`regression-analysis`).
+- Failed deploy or rebuild: go back to the image tagged before the change (`container-vps-hardening` OPS-01.19). If the new version applied migrations, restore that image together with the data copy taken before it: the old image does not start on the new schema. Keep migrations backward compatible (`regression-analysis`).
 
 ## Success Criteria
 

@@ -5,6 +5,22 @@ All notable changes to `pingelo-skills` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-22
+
+### Added
+- **`scripts/audit/mutate-switch.py`** and its instrumenter `mutate-switch/` (Rust, `syn`, locked dependencies): mutation testing with one build. Every mutant is compiled in behind a runtime switch, coverage is taken per test, and each mutant runs only the tests that reach it, with a timeout. Phase-sized with `--diff`, `--resume` after adding tests, `--accepted` for survivors with a written reason. It refuses the main working tree, stops on a red base and restores the sources byte for byte.
+- **`scan.sh tests` reads Rust**: tests are found by attribute, also inside `src/`. It reports tests without assertions (helpers that assert are followed), tautologies, only `is_ok`/`is_some`, early returns, conditional assertions, fixed sleeps and ignored tests.
+- **`hardening-baseline`**: SEC-00.4, every security control has a test that fails when the control is removed, proved when the phase closes. SEC-00.5, records with a lifecycle follow a transition table that the server enforces, with tests for the forbidden transitions.
+- **`test-integrity`**: TST-01.23, one build for all mutants. TST-01.24, the final audit closes when every mutant of the critical modules is killed or has a written reason; there is no target percentage.
+- **`auth-hardening`**: SEC-04.14, a seeded administrator account has a way to change and recover its password.
+- **`container-vps-hardening`**: OPS-01.19, no rebuild of a service with data without a way back (image tag, checked data copy, image and data restored together when there are migrations).
+- **`destructive-operations`**: OPS-04.19, workspace cleanup by an agent: full listing, nothing that exists only there, literal paths, blocked targets left to the user.
+
+### Changed
+- **`specification`** and `templates/specification.md`: the state machine needs the full transition table, with refused transitions, final states and exceptions.
+- **`phase-orchestration`**: closing a phase includes targeted mutations of its security controls and state transitions.
+- **`heavy-command-guard`**: `mutate-switch.py` counts as a heavy job.
+
 ## [1.3.1] - 2026-12-22
 
 ### Fixed

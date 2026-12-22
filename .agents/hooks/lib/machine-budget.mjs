@@ -10,6 +10,7 @@ const GB = 1024 ** 3;
 
 export const DEFAULT_HEAVY_PATTERNS = [
   '\\bcargo\\s+mutants\\b',
+  '\\bmutate-switch\\.py\\b[^|;&]*--worktree\\b',
   '\\bcargo\\s+(?:build|test|clippy|check|nextest)\\b[^|;&]*--(?:workspace|release)\\b',
   '\\bdocker\\s+(?:compose\\s+[^|;&]*\\b(?:build|up\\b[^|;&]*--build)\\b|build\\b|buildx\\s+build\\b)',
 ];
@@ -62,7 +63,7 @@ export function evaluateCommand(command, budget, resources) {
   if (isMutants && !listOnly) {
     const scoped = /(?:^|\s)(?:--in-diff|--file|-f|--re|-F|--examine-re)(?:=|\s)/.test(command);
     if (!scoped) {
-      reasons.push('cargo mutants sin acotar: usa --in-diff con el diff de la fase, o --file con los módulos críticos (TST-01.17)');
+      reasons.push('cargo mutants sin acotar: en Rust usa mutate-switch.py --diff (TST-01.23), o --in-diff con el diff de la fase, o --file con los módulos críticos (TST-01.17)');
     }
     if (!/(?:^|\s)--timeout(?:=|\s)/.test(command)) {
       reasons.push('cargo mutants sin --timeout por mutante (OPS-06.6)');

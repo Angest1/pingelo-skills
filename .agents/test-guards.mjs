@@ -66,3 +66,12 @@ test('3. Machine budget (OPS-06.12, OPS-06.13): release with full LTO on low RAM
   assert.match(evaluateCommand('cargo test --workspace', budget, temp).reasons.join(), /OPS-06\.13/);
   assert.deepEqual(evaluateCommand("TMP='E:\\tmp' TEMP='E:\\tmp' cargo test --workspace", budget, temp).reasons, []);
 });
+
+test('4. Machine budget: mutate-switch.py is a heavy job; reading its help is not', () => {
+  const budget = defaultBudget(8);
+  const low = { freeDiskGB: 5, freeRamGB: 12, heavyJobsRunning: 0 };
+  const run = 'python .agents/audit/mutate-switch.py --worktree ../wt --crate app --out ../msw --diff main';
+  assert.match(evaluateCommand(run, budget, low).reasons.join(), /OPS-06\.1/);
+  assert.deepEqual(evaluateCommand(run, budget, { ...low, freeDiskGB: 100 }), { heavy: true, reasons: [] });
+  assert.equal(evaluateCommand('python .agents/audit/mutate-switch.py --help', budget, low).heavy, false);
+});

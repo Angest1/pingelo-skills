@@ -103,6 +103,13 @@ stateDiagram-v2
 | `Suspended`| `RESUME` | System health check OK | `Active` | Resume processing |
 | `Active` | `ARCHIVE` | No pending transactions | `Archived` | Flush cached records |
 
+Refused transitions and actions (the server answers with a conflict; each row has a test). Every state and event pair missing from both tables is an open question for the owner:
+
+| State | Refused event or action | What the interface shows instead |
+|---|---|---|
+| `Archived` (final) | `RESUME`, `PUBLISH`, edit | "Duplicate as a new draft" |
+| `Draft` | `PAUSE`, `ARCHIVE` | Action not shown |
+
 ---
 
 ## 5. Error Taxonomy & Failure Semantics

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regression tests for the library's own tools: install.sh, scan.sh, red-green.sh, skill-sync.sh, harvest.sh, cdn-allowlist.sh.
+# Regression tests for the library's own tools: install.sh, scan.sh, red-green.sh, mutate-switch.py, skill-sync.sh, harvest.sh, cdn-allowlist.sh.
 # Dependency-free (bash, git, grep, awk). Builds throwaway fixtures under a temp directory and removes them at the end.
 # Usage: bash scripts/selftest.sh
 set -u
@@ -104,6 +104,48 @@ check "tests: test-aware production code"   has "$o" 'branches on test execution
 check "tests: CI forced success"            has "$o" 'forced to succeed'
 oc=$(timeout 60 bash "$SCAN" tests "$S/clean" 2>&1)
 check "tests: clean file has no findings"   bash -c "! grep -qE '^\\[(HIGH|MEDIUM)\\]' <<< '$oc'"
+RS="$T/rs"; mkdir -p "$RS/src"
+cat > "$RS/src/lib.rs" <<'EOS'
+pub fn a(n: i64) -> i64 { n }
+fn check(n: i64) { assert_eq!(a(n), n + 0); }
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn good() { let j = r#"{"a": {"#; assert_eq!(j.len(), 7); let c = '{'; assert_ne!(c, '}'); }
+    #[test]
+    fn delegates() { check(2); }
+    #[test]
+    fn empty() { let _ = a(1); }
+    #[test]
+    fn taut() { let x = a(1); assert_eq!(x, x); }
+    #[test]
+    fn truth() { assert!(true, "x"); }
+    #[tokio::test]
+    async fn weak() {
+        assert!(run().is_ok());
+    }
+    #[test]
+    fn cond() { if let Ok(v) = run() { assert_eq!(v, 1); } }
+    #[test]
+    #[ignore]
+    fn ign() { assert_eq!(a(1), 1); }
+    #[test]
+    #[should_panic(expected = "x")]
+    fn panics() { a(1); }
+    #[test]
+    fn early() { if a(1) == 1 { return; } assert_eq!(a(2), 2); }
+}
+EOS
+o=$(timeout 60 bash "$SCAN" tests "$RS" 2>&1)
+check "tests (rust): no assertion"          has "$o" 'without any assertion .*: empty$'
+check "tests (rust): tautologies"           test "$(grep -cE 'tautological .*: (taut|truth)$' <<< "$o")" -eq 2
+check "tests (rust): weak assertion"        has "$o" 'only weak assertions .*: weak$'
+check "tests (rust): conditional assertion" has "$o" 'conditional assertion .*: cond$'
+check "tests (rust): early return"          has "$o" 'early return .*: early$'
+check "tests (rust): ignored, no reason"    has "$o" 'ignored test without a reason.*: ign$'
+check "tests (rust): honest tests are clean" bash -c "! grep -qE ': (good|delegates|panics|check)\$' <<< '$o'"
+check "tests (rust): counts them"           has "$o" 'Rust tests: 10, ignored: 1'
 o=$(timeout 60 bash "$SCAN" secrets "$S" 2>&1)
 check "secrets: detects a project key"      has "$o" 'secrets'
 check "secrets: output is redacted"         bash -c "! grep -q 'abcdefghijklmnopqrstuvwxyz0123456789' <<< '$o'"
@@ -139,6 +181,70 @@ mkrepo; printf '#!/bin/sh\ntrue\n' > test_x.sh
 timeout 60 bash "$RG" --cmd "sh test_x.sh" >/tmp/rg.$$ 2>&1; rc=$?
 check "no production change: exit 3"        test "$rc" -eq 3
 rm -f /tmp/rg.$$; cd "$LIB"
+
+echo "== mutate-switch.py"
+PY=$(command -v python3 || command -v python || true); [ -n "$PY" ] && ! "$PY" -c '' >/dev/null 2>&1 && PY=$(command -v python || true)
+if ! command -v cargo >/dev/null 2>&1 || [ -z "$PY" ]; then
+  echo "  skip  no cargo or no python here: mutate-switch.py was NOT tested"
+else
+  K="$T/ms"; mkdir -p "$K/main/app/src" "$K/main/app/tests"; cd "$K/main" && git init -q . && git config core.autocrlf false && printf 'target/\nCargo.lock\n' > .gitignore
+  printf '[package]\nname = "app"\nversion = "0.1.0"\nedition = "2021"\n[workspace]\n' > app/Cargo.toml
+  cat > app/src/lib.rs <<'EOS'
+//! Fixture: "ñandú" checks byte offsets after non-ASCII text.
+pub mod extra;
+const LIMIT: i64 = 5 + 5;
+pub fn allowed(n: i64) -> bool { /* ñ */ n >= 0 && n < LIMIT }
+pub fn kind(n: i64) -> &'static str { match n { 0 => "zero", x if x < 0 => "negative", _ => "other" } }
+pub fn count(n: i64) -> i64 { let mut i = 0; while i < n { i = i + 1; } i }
+pub fn text(s: Option<String>) -> impl Iterator<Item = char> { s.unwrap_or_default().chars().collect::<Vec<_>>().into_iter() }
+pub fn weak(n: i64) -> i64 { n * 2 }
+pub fn unused(a: bool) -> bool { !a }
+pub fn joined(a: &str, b: &str) -> String { a.to_string() + b }
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn kinds() { assert_eq!((super::kind(0), super::kind(-1), super::kind(3)), ("zero", "negative", "other")); }
+}
+EOS
+  printf 'pub fn double(n: i64) -> i64 { n + n }\n' > app/src/extra.rs
+  cat > app/tests/api.rs <<'EOS'
+#[test] fn limits() { assert!(app::allowed(0) && app::allowed(9) && !app::allowed(-1) && !app::allowed(10)); }
+#[test] fn counts() { assert_eq!((app::count(0), app::count(3)), (0, 3)); }
+#[test] fn weak_runs() { let _ = app::weak(2); }
+#[test] fn joins() { assert_eq!(app::joined("a", "b"), "ab"); }
+#[test] #[ignore] fn ignored() { panic!("ignored tests stay out"); }
+EOS
+  git add -A && git commit -qm base && git worktree add -q --detach "$K/wt" HEAD
+  MS() { "$PY" "$LIB/scripts/audit/mutate-switch.py" --worktree "$1" --crate app --out "$K/out" --min-timeout 3 "${@:2}" 2>&1; }
+  o=$(MS "$K/main"); rc=$?
+  check "refuses the main working tree"     test "$rc" -eq 2
+  o=$(MS "$K/wt"); rc=$?; R=$(cat "$K/out/results.tsv" 2>/dev/null)
+  [ -n "$R" ] || echo "$o" | tail -20
+  check "exit 1 while a survivor is open"   test "$rc" -eq 1
+  check "kill names the failing test"       has "$R" '^KILLED	test:api::limits	lib.rs:4:[0-9]+:>= -> >	allowed'
+  check "deleted match arm is killed"       has "$R" '^KILLED	lib:app::tests::kinds	lib.rs:5:[0-9]+:delete arm 0'
+  check "endless loop is a timeout"         has "$R" '^TIMEOUT	.*lib.rs:6:[0-9]+:\+ -> -'
+  check "weak test leaves a survivor"       has "$R" '^SURVIVED	.*lib.rs:8:[0-9]+:\* -> /'
+  check "unreached code is reported"        has "$R" '^NO-COVERAGE		lib.rs:9:[0-9]+:delete !'
+  check "mutants that do not compile drop"  grep -q 'lib.rs:10:.*+ -> -' "$K/out/excluded.txt"
+  check "constants are left alone"          bash -c "! grep -q 'lib.rs:3:' '$K/out/mutants.tsv'"
+  check "sources restored byte for byte"    test -z "$(git -C "$K/wt" status --porcelain)"
+  grep -E '^(SURVIVED|NO-COVERAGE)' "$K/out/results.tsv" | awk -F'\t' '{print $3 "\tfixture reason"}' > "$K/accepted.tsv"
+  o=$(MS "$K/wt" --resume --accepted "$K/accepted.tsv"); rc=$?
+  check "survivors with a reason: exit 0"   test "$rc" -eq 0
+  check "--resume keeps earlier kills"      has "$o" 'kills kept from the previous run'
+  sed -i '1s/\t.*/\t/' "$K/accepted.tsv"
+  o=$(MS "$K/wt" --resume --accepted "$K/accepted.tsv"); rc=$?
+  check "an empty reason does not count"    test "$rc" -eq 1
+  printf 'pub fn double(n: i64) -> i64 { n + n }\npub fn half(n: i64) -> i64 { n / 2 }\n' > "$K/wt/app/src/extra.rs"
+  printf 'pub fn fresh(n: i64) -> i64 { n - 1 }\n' > "$K/wt/app/src/fresh.rs"; sed -i 's/^pub mod extra;/pub mod extra; pub mod fresh;/' "$K/wt/app/src/lib.rs"
+  o=$(MS "$K/wt" --diff HEAD)
+  check "--diff keeps to changed lines"     test "$(cut -f2 "$K/out/mutants.tsv" | cut -d: -f1,2 | sort -u | tr '\n' ' ')" = "extra.rs:2 fresh.rs:1 "
+  printf '#[test] fn red() { assert_eq!(app::weak(2), 5); }\n' > "$K/wt/app/tests/red.rs"
+  o=$(MS "$K/wt"); rc=$?
+  check "a red base stops the run"          bash -c "test $rc -eq 2 && grep -q 'base is red' <<< '$(tr -d "'" <<< "$o")'"
+  cd "$LIB"
+fi
 
 echo "== skill-sync.sh"
 O="$T/ovl"; mkdir -p "$O"; cd "$O" && git init -q .

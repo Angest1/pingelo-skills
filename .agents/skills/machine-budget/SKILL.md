@@ -52,7 +52,7 @@ Launching or scheduling: workspace-wide builds, tests or lints; release builds; 
 }
 ```
 
-`mode`: `ask` (Claude Code asks the user before a heavy command that breaks the budget), `warn` (shows a warning and lets it run) or `off`. `heavyCommandPatterns` adds regular expressions to the built-in list (unscoped `cargo mutants`, workspace or release `cargo` builds, Docker image builds).
+`mode`: `ask` (Claude Code asks the user before a heavy command that breaks the budget), `warn` (shows a warning and lets it run) or `off`. `heavyCommandPatterns` adds regular expressions to the built-in list (unscoped `cargo mutants`, `mutate-switch.py`, workspace or release `cargo` builds, Docker image builds).
 
 ## Detection
 

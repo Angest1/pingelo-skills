@@ -38,6 +38,7 @@ Dockerfiles, compose files, Traefik static or dynamic configuration, firewall or
 | OPS-01.16 | The allowlist is not treated as sufficient against other customers of the same CDN: a secret origin header, authenticated origin pulls with an own certificate, or a tunnel closes that path for high-value sites | M |
 | OPS-01.17 | With the origin locked, client addresses come only from trusted CDN headers; applications never trust a CDN client-address header while direct access is possible | H |
 | OPS-01.18 | A tested direct-origin probe returns 403 or 404, the CDN path returns 200, and a break-glass procedure to disable the lock is written in the runbook | M |
+| OPS-01.19 | A running service with data is never rebuilt or replaced without a way back: the current image keeps a tag (`previous-<change>`), the build happens while the old container still serves, the data is copied with the service stopped and the copy is opened and checked (integrity, row counts) before the new container starts, and afterwards health, logs, applied migrations and the same counts are compared. When the new version applies migrations, the rollback restores image and data together, and the report says which case it is | H |
 
 ## Detection
 

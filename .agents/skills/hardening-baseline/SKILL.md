@@ -24,6 +24,8 @@ Adding or changing any route, authentication or session flow, upload, webhook, q
 | SEC-00.1 | Every new public endpoint passes the Endpoint Checklist below before merge | H |
 | SEC-00.2 | The security guardrail skills that match the change were read and their controls checked | M |
 | SEC-00.3 | Each fixed vulnerability has a regression test (`security-review` rule) | H |
+| SEC-00.4 | Every security control (CSRF check, session and role check, rate limit, permission and ownership filter, size or count cap, signature check) has a test that fails when that control is removed or inverted, with the right outcome asserted (403, 429, nothing written). It is proved with a targeted mutation when the phase closes; a control that works but that no test protects counts as open | H |
+| SEC-00.5 | Records with a lifecycle (quotes, orders, invoices, subscriptions, accounts) follow the transition table of the specification: the server refuses every transition and side effect the table does not allow (payments, documents, notifications), the write is conditional on the expected state (`UPDATE ... WHERE id = ? AND status = ?`, zero rows means conflict), and tests cover the forbidden transitions, not only the allowed ones | H |
 
 Endpoint Checklist (the lightweight variant for any request handler):
 
@@ -35,7 +37,8 @@ Endpoint Checklist (the lightweight variant for any request handler):
 6. Personal data minimal, logged without PII, covered by retention (`privacy-program`, `logging-audit`).
 7. Response caching decided deliberately (`cache-realtime`); personal responses `no-store`.
 8. Route registered in the endpoint inventory with auth, role and limit (`endpoint-inventory`).
-9. Tests cover 401, 403, cross-tenant 404, oversize 413, rate limit 429, and were proven fail-to-pass (`test-integrity`).
+9. Tests cover 401, 403, cross-tenant 404, oversize 413, rate limit 429, and were proven fail-to-pass (`test-integrity`); each control has a test that fails without it (SEC-00.4).
+10. The action is allowed in the record's current state, checked on the server, and forbidden states are tested (SEC-00.5).
 
 Skill index:
 
@@ -76,6 +79,8 @@ Run the project's native pipeline plus the security tests; attach evidence to th
 ## Anti-Patterns & Traps
 
 - Security as a final-week audit instead of a per-change checklist.
+- A control that works today with no test behind it: the next refactor removes it and the suite stays green. Real case: the login refused a forged CSRF token, and deleting that check broke no test.
+- States that exist only as names: a rejected or expired quote could still be approved and take payments, because nobody had written which transitions are allowed.
 - Controls that exist in one service but not in its sibling.
 - Trusting the proxy, WAF or UI to cover a missing server-side check.
 

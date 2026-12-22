@@ -33,6 +33,7 @@ Login, registration, social login, password reset, email verification, MFA, API 
 | SEC-04.11 | Paid-feature entitlements are checked on the server for every protected action, not only hidden in the UI | H |
 | SEC-04.12 | Users receive security notifications for new sign-ins, password changes and MFA changes | L |
 | SEC-04.13 | Admin accounts see only the data their role requires; where the product forbids admin access to tenant data, tests prove it | H |
+| SEC-04.14 | An administrator account seeded from configuration (`ADMIN_PASSWORD` and similar) comes with a way to change and recover its password (a console form that asks for the current one, or an operator command) that ends the other sessions, because the seed runs only when the account does not exist and editing the variable later changes nothing. The documentation says so, and the seeded password is changed at first login or removed from the environment file | H |
 
 ## Detection
 
@@ -59,6 +60,7 @@ Login, registration, social login, password reset, email verification, MFA, API 
 - Linking social accounts by unverified email (account takeover).
 - Six-digit codes without attempt caps.
 - Role checks only in the frontend router.
+- A seeded administrator whose password can only be changed by editing the database.
 
 ## Remediation Prompt
 
