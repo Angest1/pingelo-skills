@@ -15,11 +15,11 @@ New here? Read the full walkthrough in [`docs/getting-started.md`](docs/getting-
 ## What It Does
 
 - **Proportional Workflow (Hybrid SDD + ODD)** — Every task enters through `adaptive-workflow`, routing read-only questions and small changes to lightweight inline flows while escalating schema, API, auth, payments, legal, or architectural work to Full SDD ([`docs/odd-hybrid.md`](docs/odd-hybrid.md)).
-- **87 Skills & 638 Checkable Controls** — **27 Universal Skills** (stack-agnostic engineering procedures), **50 Guardrail Skills** across 9 domain packs (with stable IDs, detection, and fix recipes), and **10 third-party skills** pinned in [`skills-lock.json`](skills-lock.json).
+- **87 Skills & 648 Checkable Controls** — **27 Universal Skills** (stack-agnostic engineering procedures), **50 Guardrail Skills** across 9 domain packs (with stable IDs, detection, and fix recipes), and **10 third-party skills** pinned in [`skills-lock.json`](skills-lock.json).
 - **Deterministic Compliance Hooks (`.agents/hooks/`)** — Zero-dependency Node.js (`>= 20`) hooks that turn advisory skills into blocking checks: a `Read-Before-Write` domain gate, **85 static audit rules** across 10 domains, and Git `pre-commit` enforcement.
 - **Persistent Project Memory** — A 3-layer anti-rot memory system owned by each repo (`.agents/memory/MEMORY.md`, typed `topics/*.md`, and gitignored `.agents/local/HANDOFF.md`) with pre-compaction flush (`pre-compact.mjs`) and 7 automated hygiene rules.
 - **Bidirectional Hub-and-Spoke Sync** — Keep multiple repositories updated from one hub with 3-way `pull` (never overwriting local customizations or project skills), `promote` generic improvements back with anti-leak checks, and track project-specific adaptations as living skills ([`docs/living-skills.md`](docs/living-skills.md)).
-- **Audits, Remediation & Templates** — **52 one-shot remediation prompts** ([`prompts/remediation/`](prompts/remediation/README.md), gitignored on install), a heuristic scanner (`scripts/audit/scan.sh`), fail-to-pass test proof (`scripts/audit/red-green.sh`), and **14 templates** (`templates/`).
+- **Audits, Remediation & Templates** — **52 one-shot remediation prompts** ([`prompts/remediation/`](prompts/remediation/README.md), gitignored on install), a heuristic scanner (`scripts/audit/scan.sh`), fail-to-pass test proof (`scripts/audit/red-green.sh`), isolated phase verification (`scripts/audit/verify-phase.sh`), targeted mutation batches (`scripts/audit/mutate-batch.py`), and **14 templates** (`templates/`).
 
 ---
 
@@ -186,6 +186,7 @@ Run the local verification suite before opening a PR:
 node .agents/test-hooks.mjs
 node .agents/test-memory.mjs
 node .agents/test-sync.mjs
+node .agents/test-guards.mjs
 node .agents/hooks/audit-rules.mjs --coverage
 bash scripts/validate.sh
 ```

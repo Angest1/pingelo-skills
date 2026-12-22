@@ -195,6 +195,8 @@ The installer skips base skills modified locally and names it did not install; i
 | Command | Purpose |
 |---|---|
 | `.agents/audit/red-green.sh --cmd "<tests>" [--base REF] [--tests "glob"] [--keep "glob"] [--dry-run]` | proves fail-to-pass: tests fail without the production change and pass with it |
+| `.agents/audit/verify-phase.sh --base REF --worktree DIR --files LIST --test "<tests>" [--fmt ...] [--lint ...]` | checks a phase delivery in an isolated worktree: copy, formatting, lint, tests, fail-to-pass and edited migrations |
+| `python .agents/audit/mutate-batch.py mutations.json "<tests>"` | runs a phase's targeted mutations, base green before and after, each verdict with the name of the failing test |
 | `.agents/audit/skill-sync.sh changed [--staged \| --base REF]`, `refs`, `lint [skill]`, `coverage` | keeps project skills in sync with code and with base controls |
 | `scripts/harvest.sh [--all] <project> ...` (library) | collects "Upstream candidates" from projects |
 | `scripts/validate.sh` (library) | structure, registration, counts, links, control IDs, prompts |

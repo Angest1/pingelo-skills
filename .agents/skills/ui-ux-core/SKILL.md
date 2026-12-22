@@ -30,7 +30,7 @@ Every UI task: forms, buttons, interactive icons, theme toggles, images/media, h
 | DSN-01.8 | Error states: design inline, specific, accessible error states (`aria-invalid`, `aria-describedby`, persistent message beside the field) alongside real empty and loading states | H |
 | DSN-01.9 | Pause toasts on hover: any timed toast notification must pause its countdown on `hover` and `focus-within`, and resume when leaving | M |
 | DSN-01.10 | Open Graph images: include complete Open Graph metadata (`og:title`, `og:description`, `og:image` at `1200x630`, and `twitter:card`) on public pages | M |
-| DSN-01.11 | Visual work closes only after a scroll-overlap audit of every changed page at 360, 390, 414 and 1440 px in every theme, run by the reviewer (not only the agent that built it), plus a review of the full contact sheet of step screenshots. The audit ignores pairs in different fixed or sticky layers and measures inline text by its line boxes; every remaining overlap or sideways overflow is fixed or justified | H |
+| DSN-01.11 | Visual work closes only after a scroll-overlap audit of every changed page at 360, 390, 414 and 1440 px in every theme, run by the reviewer (not only the agent that built it), plus a review of the full contact sheet of step screenshots. The audit ignores pairs in different fixed or sticky layers and measures inline text by its line boxes; every remaining overlap or sideways overflow is fixed or justified. Pages behind a login are audited with a local test session passed as `--cookie name=value` or `AUDIT_COOKIE`, never skipped | H |
 
 ## Detection
 

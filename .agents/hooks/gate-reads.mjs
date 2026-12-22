@@ -8,6 +8,7 @@ import {
   resolveDomains,
 } from './lib/matcher.mjs';
 import { isReadCurrent, readSessionState } from './lib/state.mjs';
+import { guardHandoffWrite } from './lib/handoff-guard.mjs';
 
 export function evaluateGate(ev, manifest) {
   if (ev.toolName && ev.toolKind !== 'write') {
@@ -54,6 +55,10 @@ function main() {
   const result = evaluateGate(ev, manifest);
   if (!result.allowed) {
     emitBlock(ev.harness, result.reason);
+  }
+  if (ev.toolKind === 'write') {
+    const handoffBlock = guardHandoffWrite(ev);
+    if (handoffBlock) emitBlock(ev.harness, handoffBlock);
   }
 }
 

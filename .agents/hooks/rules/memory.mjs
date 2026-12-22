@@ -6,10 +6,10 @@ const ALLOWED_TYPES = new Set(['architecture', 'gotcha', 'decision', 'feedback']
 const KEBAB_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-const MEMORY_SECRET_RE =
+export const MEMORY_SECRET_RE =
   /\b(?:AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|sk_live_[0-9A-Za-z]{16,}|rk_live_[0-9A-Za-z]{16,}|APP_USR-[0-9A-Za-z-]{20,}|EAA[0-9A-Za-z]{30,}|sk-(?:proj|svcacct|admin)-[0-9A-Za-z_-]{16,}|sk-ant-[0-9A-Za-z_-]{16,}|sk-[0-9A-Za-z]{20,}|ghp_[0-9A-Za-z]{20,}|github_pat_[0-9A-Za-z_]{20,}|xox[baprs]-[0-9A-Za-z-]{10,}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})\b|-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----|(?:postgres|postgresql|mysql|mongodb(?:\+srv)?|redis|amqp):\/\/[^:/\s@]+:[^@\s]{3,}@|\b(?:password|passwd|api_key|apikey|secret_key|client_secret|access_token)\s*[:=]\s*['"]?[A-Za-z0-9_!@#$%^&*.-]{8,}['"]?/i;
 
-const PLACEHOLDER_RE =
+export const PLACEHOLDER_RE =
   /your[_-]?(?:key|token|secret|password)|changeme|placeholder|example\.com|xxxx|\$\{|process\.env|<[a-z0-9_-]+>/i;
 
 function isMemoryIndex(relPath) {

@@ -3,6 +3,7 @@
 // the machine budget is turned into a confirmation prompt (Claude Code) or a visible warning.
 import { parseHookEvent } from './lib/harness.mjs';
 import { evaluateCommand, formatAdvice, loadBudget, measureResources } from './lib/machine-budget.mjs';
+import { backupHandoff, commandTouchesHandoff } from './lib/handoff-guard.mjs';
 
 const SHELL_TOOLS = new Set(['Bash', 'PowerShell', 'run_shell_command', 'shell', 'Shell', 'run_terminal_cmd']);
 
@@ -22,6 +23,14 @@ export function decide(ev, budget, resources) {
 
 function main() {
   const ev = parseHookEvent();
+  // A shell command that rewrites the handoff cannot be inspected, but it still gets a backup first.
+  if (commandTouchesHandoff(extractCommand(ev.payload))) {
+    try {
+      backupHandoff(ev.projectRoot);
+    } catch {
+      // A failed backup never blocks the command.
+    }
+  }
   const budget = loadBudget(ev.projectRoot);
   const advice = decide(ev, budget, () => measureResources(ev.projectRoot));
   if (!advice) return;

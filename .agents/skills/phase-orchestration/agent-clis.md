@@ -21,7 +21,16 @@ Facts learned while orchestrating phases with several agent CLIs. Check the entr
 - A sub-session's completion notice goes only to the session that started it. A new orchestrator session does not receive it. It must find the running sessions, read their transcripts and ask them to report to it.
 - Starting a session can be refused on a turn that the user did not start (for example over a remote connection). Ask the user to request it in their own message.
 - A message sent to a busy session is queued until its current turn ends. Do not count on it stopping a running job immediately.
+- A sub-session's turn-end notice is cut to about 4000 characters. Read the handoff and validation report it wrote for the rest (observed 2026-12-22).
+- Over a remote connection, `start_session` is refused on any turn the user did not start. Prepare the parameters and launch on the user's next message (multi-agent rule 19).
 
 ## Shared machine
 
 - Every CLI compiles with its own environment, so build output grows quickly (see `.agents/skills/machine-budget`, OPS-06.4 and OPS-06.5).
+- Visual agents on a small machine may skip lint and tests for lack of RAM and say so: the orchestrator runs them (multi-agent rule 20).
+
+## Shells on Windows
+
+- Git Bash rewrites arguments that look like POSIX paths (`campo=/ruta` becomes `campo=C:/Program Files/Git/ruta`), including `curl --data` values. Set `MSYS_NO_PATHCONV=1` for that command; any value disables the conversion, so unset it instead of setting it to 0.
+- `python -I - <<EOF` can trip the `py` launcher's shebang detection when the heredoc mentions another interpreter. Write the script to a `.py` file in the scratchpad and run that.
+- `open(path, 'w', newline='\n')` raises after truncating the file. Write to `path + '.nuevo'` and `os.replace` it (OPS-04.17).

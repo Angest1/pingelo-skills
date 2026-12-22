@@ -33,6 +33,8 @@ Launching or scheduling: workspace-wide builds, tests or lints; release builds; 
 | OPS-06.9 | When the user says the machine is struggling, heavy jobs are stopped first (by asking each owning session to stop its own), then the situation is reported with measured RAM, disk and process counts, and the new limits are recorded in project memory | C |
 | OPS-06.10 | Scratch copies of the project (mutation workspaces, verification worktrees) live on a drive with room, are listed in the handoff with their size, and are removed when their job ends. A safety control that blocks a deletion is never worked around: the user decides | H |
 | OPS-06.11 | The budget file is the single source of the limits. Changing a limit is a recorded user decision, and the `heavy-command-guard` hook stays installed | M |
+| OPS-06.12 | A release build with full LTO and one codegen unit can exhaust RAM on a small machine (`LLVM ERROR: out of memory`, a killed `rustc`). When free RAM is under `minFreeRamForLtoGB` (default 8), measurement builds (benchmarks, release-only tests) turn LTO off and raise codegen units with environment overrides (`CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16`), keep the production optimization level, and the report says so. The production image keeps its own profile | H |
+| OPS-06.13 | Test runs and headless browsers write their temporary databases and profiles to the build drive (`TMP`, `TEMP`, `TMPDIR` pointed there), because they fill the system drive otherwise. Leftover browser profiles are removed only when no running process uses them and they are older than the jobs that made them; the cleanup reports what it deleted and the space freed | H |
 
 ## Budget File
 

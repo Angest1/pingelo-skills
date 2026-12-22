@@ -5,6 +5,30 @@ All notable changes to `pingelo-skills` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-22
+
+### Added
+- **Handoff guard** (inside the existing `gate-reads` and `heavy-command-guard` hooks, so every installed agent gets it with no config change): a dated backup of `.agents/local/HANDOFF.md` before each write (last 20, identical copies skipped, in `.agents/local/handoff-respaldos/`), and a write that carries a secret is refused. Shell commands that mention the handoff get the backup too.
+- **`scripts/audit/verify-phase.sh`**: checks a phase delivery in an isolated worktree (reset to the base, copy and byte check of the write set, formatting, lint, tests, `red-green.sh`), and warns when a listed migration already exists at the base with other content.
+- **`scripts/audit/mutate-batch.py`**: a phase's targeted mutations from a JSON list, base green before and after, each `RED` with the name of the failing test, `RED?` when no test is named even on a re-run, full logs kept.
+- **`scroll-overlap-audit.mjs`**: `--cookie name=value` (or `AUDIT_COOKIE`) to audit pages behind a login with a local test session.
+- **`.agents/test-guards.mjs`**: tests for the handoff guard and the new machine-budget checks.
+
+### Changed
+- **`test-integrity`**: TST-01.21, a fail-to-pass whose red only fails to compile is completed by targeted mutations with named failing tests. TST-01.22, performance gates in release, worst of N after warm-up, no test-only setup, threshold never lowered.
+- **`test-evidence`**: TST-02.19, shipped detectors are run against the product's own pages and benign domain wording; a false positive gets a new rule code.
+- **`machine-budget`**: OPS-06.12, release builds with full LTO on low RAM (the guard now warns and suggests the LTO-off override for measurement). OPS-06.13, tests and headless browsers write temp files to the build drive (the guard warns on Windows when the temp folder is on the system drive).
+- **`destructive-operations`**: OPS-04.17, atomic rewrites and backups of state that cannot be regenerated. OPS-04.18, applied migrations are never edited.
+- **`input-hardening`**: SEC-03.13, headless browsers that load untrusted URLs check every subresource, redirect and frame against internal ranges, plus an egress block in the network.
+- **`rust-web-stack`**: OPS-05.17, background jobs recover rows left in progress at startup. OPS-05.18, `EXPLAIN QUERY PLAN` and covering indexes before cache; `mmap_size` over a bigger per-connection cache.
+- **`phase-orchestration`**: multi-agent rules 19 to 23 (launch on the user's turn and read truncated notices from files, verify what the agent could not, release-only gates run by the orchestrator, use the shipped verification scripts, self-scan before a gate); `agent-clis.md` gains Windows shell quirks.
+- **`memory-protocol`**: atomic handoff rewrites, the automatic backup, and helper scripts in `.agents/local/scripts/`.
+- **`ui-ux-core`**: DSN-01.11 audits pages behind a login with a test session.
+- **Installer**: `.agents/local/handoff-respaldos/` and `.agents/local/scripts/` are added to `.gitignore`.
+
+### Fixed
+- **`cdp.mjs`** (ui-ux-core and tracking-consent): the temporary Chrome profile is now deleted when Chrome exits. Every audit run used to leave one behind in the system temp folder.
+
 ## [1.2.0] - 2026-12-21
 
 ### Added

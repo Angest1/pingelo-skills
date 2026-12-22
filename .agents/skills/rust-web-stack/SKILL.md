@@ -36,6 +36,8 @@ A Rust service uses Axum or another Tokio web framework, sqlx (above all with SQ
 | OPS-05.14 | Workspace checks run on the whole workspace: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings` and `cargo test --workspace`, with no `#[allow]` added to silence a lint without a comment | M |
 | OPS-05.15 | Container images are multi-stage (build on the toolchain image, run on a slim image with only runtime libraries), with a locked `Cargo.lock`, `--locked` builds and the crate cache as a build cache mount, not a layer | M |
 | OPS-05.16 | Static assets are served from disk by the web server with long cache headers on fingerprinted or versioned paths and `no-cache` on HTML. Security headers (CSP, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors`) come from one middleware | M |
+| OPS-05.17 | Background jobs that mark rows as in progress (`pendiente`, `running`) recover them at startup: rows left in progress by a previous process are marked failed or requeued with a reason, so a restart never leaves a job "in progress" forever. Pages that poll such a row stop polling once it leaves the in-progress state | M |
+| OPS-05.18 | SQLite read performance over large tables is checked with `EXPLAIN QUERY PLAN` before adding cache: covering indexes for the dashboard's group-bys come first, then `mmap_size` (shared across connections) rather than a bigger per-connection page cache, whose memory multiplies by the pool size | M |
 
 ## Detection
 

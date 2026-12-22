@@ -22,6 +22,7 @@ export function defaultBudget(cpuCount = os.cpus().length) {
     minFreeRamGB: 4,
     minFreeDiskGB: 20,
     buildDirMaxGB: 20,
+    minFreeRamForLtoGB: 8,
     heavyCommandPatterns: [],
   };
 }
@@ -79,6 +80,13 @@ export function evaluateCommand(command, budget, resources) {
   if (resources.freeRamGB !== null && resources.freeRamGB < budget.minFreeRamGB) {
     reasons.push(`RAM libre ${resources.freeRamGB.toFixed(1)} GB, bajo el mínimo de ${budget.minFreeRamGB} GB (OPS-06.1)`);
   }
+  const lowRamForLto = resources.freeRamGB !== null && resources.freeRamGB < (budget.minFreeRamForLtoGB ?? 8);
+  if (resources.releaseFullLto && lowRamForLto && /\bcargo\b[^|;&]*--release\b/.test(command) && !/CARGO_PROFILE_RELEASE_LTO=/.test(command)) {
+    reasons.push('build release con LTO completo y poca RAM: rustc puede quedarse sin memoria; para medir usa CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 y anótalo (OPS-06.12)');
+  }
+  if (resources.tempOnSystemDrive && /\bcargo\s+(?:test|nextest)\b/.test(command) && !/\b(?:TMP|TEMP|TMPDIR)=/.test(command)) {
+    reasons.push('las pruebas escribirán bases y perfiles temporales en el disco del sistema: apunta TMP/TEMP al disco de compilación (OPS-06.13)');
+  }
   if (resources.heavyJobsRunning !== null && resources.heavyJobsRunning >= budget.maxHeavyJobs) {
     reasons.push(`ya corre ${resources.heavyJobsRunning} trabajo pesado (cargo-mutants); el presupuesto permite ${budget.maxHeavyJobs} a la vez (OPS-06.2)`);
   }
@@ -96,6 +104,24 @@ function countProcesses(imageName) {
   return out.split(/\r?\n/).filter((l) => l.trim()).length;
 }
 
+export function hasFullReleaseLto(projectRoot) {
+  try {
+    const toml = fs.readFileSync(path.join(projectRoot, 'Cargo.toml'), 'utf8');
+    const m = toml.match(/\[profile\.release\]([^[]*)/);
+    return Boolean(m && /\blto\s*=\s*(?:true|"fat")/.test(m[1]));
+  } catch {
+    return false;
+  }
+}
+
+// Windows only: the temp folder is on the system drive while the project lives on another one.
+export function tempOnSystemDrive(projectRoot) {
+  if (process.platform !== 'win32') return false;
+  const drive = (p) => path.parse(path.resolve(p)).root.toUpperCase();
+  const sys = (process.env.SystemDrive || 'C:').toUpperCase() + '\\';
+  return drive(os.tmpdir()) === sys && drive(projectRoot) !== sys;
+}
+
 export function measureResources(projectRoot) {
   let freeDiskGB = null;
   try {
@@ -108,6 +134,8 @@ export function measureResources(projectRoot) {
     freeDiskGB,
     freeRamGB: os.freemem() / GB,
     heavyJobsRunning: countProcesses('cargo-mutants'),
+    releaseFullLto: hasFullReleaseLto(projectRoot),
+    tempOnSystemDrive: tempOnSystemDrive(projectRoot),
   };
 }
 

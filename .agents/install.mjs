@@ -141,6 +141,8 @@ export function configureAgentBridges(targetDir, manifest, agents = ['claude', '
     '.agents/.backup-force-*/',
     '.agents/local/HANDOFF.md',
     '.agents/local/MEMORY.local.md',
+    '.agents/local/handoff-respaldos/',
+    '.agents/local/scripts/',
   ]);
   upsertDelimitedBlock(path.join(targetDir, 'AGENTS.md'), buildAgentBlock(manifest));
   if (agents.includes('claude')) configureClaude(targetDir, manifest, false);

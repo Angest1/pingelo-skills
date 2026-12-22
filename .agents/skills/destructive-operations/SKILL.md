@@ -36,6 +36,8 @@ Cleanup and uninstall features, bulk delete endpoints, retention jobs, destructi
 | OPS-04.14 | Tests run only inside a generated sandbox, with a guard that rejects any target outside it, and never touch the real recycle bin, registry, volumes or database | C |
 | OPS-04.15 | The result shown to the user is measured after execution, not the estimate, and the difference is explained | M |
 | OPS-04.16 | Size and count limits, or a second confirmation, apply when a plan is far larger than usual for that operation | M |
+| OPS-04.17 | A script that rewrites a file writes the new content to a sibling temporary file and replaces the target atomically (`os.replace`, `rename`) only once the content is complete and validated: opening the target in write mode truncates it before any later error. State that cannot be regenerated (handoffs, local configuration) gets a dated backup before each rewrite; the `gate-reads` and `heavy-command-guard` hooks back up `.agents/local/HANDOFF.md` automatically | C |
+| OPS-04.18 | A database migration that has been applied anywhere (a teammate's database, a local container, staging) is never edited: a fix is a new migration. A migration changed before its first commit is announced in the handoff, because every database that already applied it must be recreated (checksum mismatch) | H |
 
 ## Detection
 

@@ -67,6 +67,8 @@ Before context compaction (`PreCompact` hook or manual `node .agents/hooks/pre-c
 1. Update `.agents/local/HANDOFF.md` with the active objective, modified files, blockers, exact next step, and runnable verification commands.
 2. Flush any newly verified `gotcha`, `decision`, `feedback`, or `architecture` insight into `.agents/memory/topics/<slug>.md` and add a 1-line link in `.agents/memory/MEMORY.md`.
 3. Never leave durable learnings solely in volatile chat history. See `references/compaction-handoff.md`.
+4. The handoff is gitignored and cannot be regenerated. Rewrite it atomically (new file, then replace; OPS-04.17). The `gate-reads` and `heavy-command-guard` hooks keep a dated copy of the previous version in `.agents/local/handoff-respaldos/` (last 20) and refuse a write that carries a secret; refer to a secret by its name and where it is configured.
+5. Helper scripts the next session needs go to `.agents/local/scripts/`, never only in a session scratchpad, and the handoff names each one with its path.
 
 ### 4. Promoting Agnostic Learnings to the Hub
 

@@ -1,7 +1,7 @@
 // Minimal Chrome DevTools Protocol client shared by the passive audit scripts (no dependencies).
 // Passive only: the scripts load pages, scroll and read layout; they never submit forms.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -45,7 +45,7 @@ export async function openBrowser({ chrome, port = 9334, width, height, theme })
     } catch { /* not ready yet */ }
     if (!wsUrl) await sleep(250);
   }
-  if (!wsUrl) { proc.kill(); throw new Error('Chrome did not open a debugging target in 15 s'); }
+  if (!wsUrl) { proc.once('exit', () => rmSync(profile, { recursive: true, force: true })); proc.kill(); throw new Error('Chrome did not open a debugging target in 15 s'); }
   const sock = new WebSocket(wsUrl);
   const pending = new Map();
   const listeners = [];
@@ -69,6 +69,9 @@ export async function openBrowser({ chrome, port = 9334, width, height, theme })
   if (theme) await cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });
   await cmd('Page.enable');
   await cmd('Runtime.enable');
+  // The temporary profile is removed once Chrome exits (OPS-06.13): leftover profiles fill the system drive.
+  const removeProfile = () => { try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* still locked */ } };
+  proc.once('exit', removeProfile);
   const close = () => { try { sock.close(); } catch { /* closed */ } proc.kill(); };
   return { cmd, evaluate, on: (fn) => listeners.push(fn), close };
 }

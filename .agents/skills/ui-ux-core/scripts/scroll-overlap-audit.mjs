@@ -3,6 +3,7 @@
 // per step and reports text that collides with other text or leaves the viewport sideways.
 // Usage: node scroll-overlap-audit.mjs --url http://127.0.0.1:8080/ --out shots/390-dark \
 //          --width 390 --height 844 [--theme dark|light] [--port 9334] [--chrome <path>] [--wait 6000]
+//          [--cookie name=value]   (or AUDIT_COOKIE=name=value: a local test session for pages behind a login)
 // Run it at 360, 390, 414 and 1440 px in every theme before closing a visual phase.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -48,6 +49,12 @@ const DETECT = `(() => {
 
 const b = await openBrowser({ chrome: a.chrome, port: a.port, width: a.width, height: a.height, theme: a.theme });
 try {
+  const cookie = a.cookie || process.env.AUDIT_COOKIE;
+  if (cookie) {
+    const eq = cookie.indexOf('=');
+    if (eq < 1) throw new Error('--cookie must be name=value');
+    await b.cmd('Network.setCookie', { name: cookie.slice(0, eq), value: cookie.slice(eq + 1), url: a.url, httpOnly: true });
+  }
   await b.cmd('Page.navigate', { url: a.url });
   await sleep(Number(a.wait));
   const total = await b.evaluate('document.documentElement.scrollHeight');

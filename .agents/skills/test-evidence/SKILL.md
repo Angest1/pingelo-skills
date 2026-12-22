@@ -38,6 +38,7 @@ Defining or revising the test strategy; configuring CI, reports or coverage; pre
 | TST-02.16 | Every deviation (skipped critical test, accepted failure, lowered threshold) has a written waiver with justification, risk owner and expiry; expired waivers fail the gate | M |
 | TST-02.17 | QA and end-to-end scripts are idempotent: two runs in a row on the same environment give the same result. They create unique data per run (identifiers, tax ids, emails), account for rate limits on login and forms, and restart the service when configuration is cached at startup | H |
 | TST-02.18 | When the source of truth is a spreadsheet whose formula cells carry no cached values, expected values come from an independent reproduction of the sheet (a script that does not share code with production) and are frozen as literals in the test, with the script kept beside the test data | H |
+| TST-02.19 | Detectors the product ships (scanner rules, linters, classifiers, keyword lists) are run against the product's own pages and against the benign wording common in their domain (for example consent text such as "I accept the processing of my data" for a health-data rule) before release. A false positive found this way is fixed with a new rule code that deprecates the old one, documented first, never by editing the published rule in place | H |
 
 Review checklist for tests (use in code review):
 
