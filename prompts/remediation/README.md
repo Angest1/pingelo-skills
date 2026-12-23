@@ -69,6 +69,11 @@ One prompt per control group. Each prompt analyzes an existing project, writes a
 | `49-ai-crawlers-geo.md` | SEO-02 | `ai-crawlers-geo` |
 | `50-rust-web-stack.md` | OPS-05 | `rust-web-stack` |
 | `51-machine-budget.md` | OPS-06 | `machine-budget` |
+| `52-web-game-dev.md` | GAM-01 | `web-game-dev` |
+| `53-desktop-game-dev.md` | GAM-02 | `desktop-game-dev` |
+| `54-godot-game.md` | GAM-03 | `desktop-game-dev` |
+| `55-unreal-game.md` | GAM-04 | `desktop-game-dev` |
+| `56-procedural-game-pipeline.md` | GAM-05 | `procedural-game-pipeline` |
 | `30-reconcile-overlays.md` | project skills vs base controls | `skill-maintenance` |
 | `31-harvest-upstream.md` | library maintenance: promote upstream candidates | `skill-maintenance` |
 

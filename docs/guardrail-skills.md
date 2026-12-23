@@ -12,13 +12,13 @@ Guardrail skills are the second kind of skill in this library. They exist becaus
 | Anatomy | 12 sections (`docs/skill-authoring.md`) | 8 sections (below) |
 | Frontmatter | `name`, `description` | plus `metadata.kind: guardrail`, `metadata.pack` |
 | Registry | `AGENTS.md`, `templates/AGENTS.md`, README | listed in a router skill; routers are registered in the three files |
-| Count in README | "27 Universal Skills" | "50 Guardrail Skills" |
+| Count in README | "27 Universal Skills" | "53 Guardrail Skills" |
 
 ## Anatomy (enforced by `scripts/validate.sh`)
 
 1. `Purpose & Scope`: the risk in two or three sentences, with verified exposure figures and dates when they exist.
 2. `Applies When`: the feature or fact that makes the skill relevant. Guardrails are conditional; this is how projects avoid irrelevant work.
-3. `Controls`: a table `| ID | Rule | Sev |`. IDs are `LEG-NN.n`, `SEC-NN.n`, `OPS-NN.n`, `ANA-NN.n`, `ADS-NN.n`, `SEO-NN.n`, `GRW-NN.n`, `TST-NN.n`, `MET-NN.n`, `AI-NN.n`, `DSK-NN.n` or `DSN-NN.n` and never change meaning. Sev is C (critical), H (high), M (medium), L (low). One rule per row, one checkable statement.
+3. `Controls`: a table `| ID | Rule | Sev |`. IDs are `LEG-NN.n`, `SEC-NN.n`, `OPS-NN.n`, `ANA-NN.n`, `ADS-NN.n`, `SEO-NN.n`, `GRW-NN.n`, `TST-NN.n`, `MET-NN.n`, `AI-NN.n`, `DSK-NN.n`, `DSN-NN.n` or `GAM-NN.n` and never change meaning. Sev is C (critical), H (high), M (medium), L (low). One rule per row, one checkable statement.
 4. `Detection`: commands and read-only steps. Prefer `scripts/audit/scan.sh` checks; add manual reads where a heuristic cannot decide.
 5. `Fix Recipes`: smallest correct fixes, per stack (Laravel, Next.js or Node, Android, Docker or Traefik as relevant).
 6. `Verification`: tests or observable evidence that prove the control.
@@ -27,7 +27,7 @@ Guardrail skills are the second kind of skill in this library. They exist becaus
 
 ## Routers
 
-Nine guardrail skills have `role: router`:
+Eleven guardrail skills have `role: router`:
 
 - `compliance-scoping` decides which legal and privacy guardrails apply (profile in `docs/compliance-profile.md`).
 - `hardening-baseline` indexes the security guardrails and holds the per-endpoint checklist.
@@ -36,6 +36,8 @@ Nine guardrail skills have `role: router`:
 - `test-integrity` carries the core rules for honest tests and indexes `test-evidence`.
 - `growth-baseline` indexes the analytics, ads and search guardrails and the decisions that must exist before adding Google tags or ads.
 - `desktop-app-hardening` carries the rules for desktop shells and indexes the desktop skills.
+- `web-game-dev` and `desktop-game-dev` carry the rules for browser and native games. `desktop-game-dev` has one control group and one reference per engine (Bevy, Godot, Unreal). They share visual targets and one Blender script, and each installs on its own.
+- `procedural-game-pipeline` orders the production of a game made only from code: documents, asset contract, organic characters and visual approval. It names one of the two engine skills as the owner of rendering rules and uses its Blender script.
 - `design-baseline` indexes the internal UI/UX guardrails (`ui-ux-core`, `ui-motion-ergonomics`, `ui-anti-slop-audit`) and third-party design skills, their conflict order and the consent rule for bundled executables.
 - `compliance-gate` runs the whole set in order for launches and quarterly reviews.
 

@@ -5,6 +5,42 @@ All notable changes to `pingelo-skills` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-12-22
+
+### Added
+- **`procedural-game-pipeline`** (GAM-05, 18 controls), a router in the `games` pack for 3D games whose assets are all made by code. It covers game documents, vertical slice, definition of done, the asset contract, continuous organic characters with one canonical skeleton, and a visual review loop that ends with the user's approval. Rendering rules stay in the engine skills.
+- **`blender_polish.py --render-preview`** and `render_previews()`: orthographic PNGs at one scale, with the metres per pixel in `views.json`. Existing functions keep their signatures, and exported files are byte for byte the same as before.
+- Remediation prompt `56-procedural-game-pipeline` and the read-before-write domain `games-pipeline`.
+- `references/godot-characters.md` in `desktop-game-dev`: shell fur, two-layer eyes, growth stages with matching bones, procedural idle and settings for small subjects, all run in Godot 4.8 with measured cost.
+
+### Fixed
+- `docs/architecture.md` gave an old number of remediation prompts.
+- `references/godot.md`: `check_project.gd` skips folders with `.gdignore`, as the editor does. Added how to avoid storing the textures of a GLB twice.
+
+## [1.7.0] - 2026-12-22
+
+### Added
+- **Godot 4.8 in `desktop-game-dev`** (GAM-03, 20 controls) with `references/godot.md`. A preventive baseline whose code ran in the engine: project settings, stage with quality tiers, light probe, clearcoat import plugin, photo-scan and Makima import scripts, baked-animation hordes, HDR trails, a command-line gate and headless tests.
+- **Unreal Engine 5.x in `desktop-game-dev`** (GAM-04, 17 controls) with `references/unreal.md`. A preventive baseline from the official documentation, marked as not run.
+- Remediation prompts `54-godot-game` and `55-unreal-game`.
+- The `games-desktop` read-before-write domain also matches Godot files and Unreal projects. C++ files match only inside a `Source/` folder.
+
+### Unchanged
+- `web-game-dev`, the Bevy controls (GAM-02) with their `snippets.md`, and `blender_polish.py`.
+
+## [1.6.0] - 2026-12-22
+
+### Added
+- **New `games` pack** with two guardrail routers, written from the audit of a finished Three.js game that looked flat despite having the right technology:
+  - **`web-game-dev`** (GAM-01, 29 controls): Three.js and TypeScript. Measured lit-to-shadow ratio, one owner for exposure, tone mapping and rim light, contact occlusion per quality tier, material variation, finished geometry, one fixed clock, and GPU memory release.
+  - **`desktop-game-dev`** (GAM-02, 18 controls): Rust and Bevy 0.20 with a table of 0.15 names. Headless simulation, HDR camera with AgX, SSAO and TAA, environment light as the only fill, GLB files Bevy can read, and a versioned disk cache.
+  - Each has a `snippets.md` with code that was compiled and run.
+- **Photorealistic procedural block in `web-game-dev`** (GAM-01.21 to GAM-01.29), for any genre, in modular projects or one `.html` file: bevelled props, lofted creatures, PBR sets from one height field, shell fur, instanced crowds with a spatial hash, procedural motion, game feel, and the two-pass rule. `references/threejs-photoreal-single-html.md` holds the contracts and `references/photoreal-starter.html` is a complete page to copy, run at its three quality levels.
+- **`blender_polish.py`** (Blender 4.x and 5.x, one identical copy per skill): scene reset, PBR materials with clearcoat and occlusion, angle bevel with weighted normals, and GLB export that refuses unfinished meshes. Repeated runs give the same file. It has its own `--self-test`.
+- Remediation prompts `52-web-game-dev` and `53-desktop-game-dev`.
+- Read-before-write domains `games-web` and `games-desktop`. They match only shader, post-processing, WebGL and Bevy file names.
+- `selftest.sh` fails when the two copies of `blender_polish.py` differ.
+
 ## [1.5.0] - 2026-12-22
 
 ### Added

@@ -11,8 +11,8 @@ out=docs/control-catalog.md
   echo
   echo "Severity: C critical (blocks release), H high, M medium, L low."
   echo
-  for pack in legal security ops mobile growth quality integrations desktop design; do
-    case "$pack" in legal) title="Legal and privacy" ;; security) title="Security" ;; ops) title="Operations" ;; mobile) title="Mobile" ;; growth) title="Growth (analytics, ads, search)" ;; quality) title="Quality (tests)" ;; integrations) title="Integrations (Meta, WhatsApp, AI providers)" ;; desktop) title="Desktop" ;; design) title="Design" ;; esac
+  for pack in legal security ops mobile growth quality integrations desktop design games; do
+    case "$pack" in legal) title="Legal and privacy" ;; security) title="Security" ;; ops) title="Operations" ;; mobile) title="Mobile" ;; growth) title="Growth (analytics, ads, search)" ;; quality) title="Quality (tests)" ;; integrations) title="Integrations (Meta, WhatsApp, AI providers)" ;; desktop) title="Desktop" ;; design) title="Design" ;; games) title="Games (Three.js, Bevy)" ;; esac
     echo "## $title pack"
     echo
     echo "| ID | Rule | Sev | Skill |"
@@ -21,14 +21,14 @@ out=docs/control-catalog.md
       grep -qx '  kind: guardrail' "$f" || continue
       grep -qx "  pack: $pack" "$f" || continue
       name=$(basename "$(dirname "$f")")
-      grep -E '^\| (LEG|SEC|OPS|ANA|ADS|SEO|GRW|TST|MET|AI|DSK|DSN)-[0-9]{2}\.[0-9]+ \|' "$f" | sed -E "s/\| ([CHML]) \|$/| \1 | \`$name\` |/"
+      grep -E '^\| (LEG|SEC|OPS|ANA|ADS|SEO|GRW|TST|MET|AI|DSK|DSN|GAM)-[0-9]{2}\.[0-9]+ \|' "$f" | sed -E "s/\| ([CHML]) \|$/| \1 | \`$name\` |/"
     done | sort -t'|' -k2,2V
     echo
   done
 } > "$out"
 # Append-only record of every control ID ever issued (project skills reference IDs; they must stay valid)
 ids=docs/control-ids.txt
-current=$(grep -hE '^\| (LEG|SEC|OPS|ANA|ADS|SEO|GRW|TST|MET|AI|DSK|DSN)-[0-9]{2}\.[0-9]+ \|' .agents/skills/*/SKILL.md | awk -F'|' '{gsub(/ /,"",$2); print $2}')
+current=$(grep -hE '^\| (LEG|SEC|OPS|ANA|ADS|SEO|GRW|TST|MET|AI|DSK|DSN|GAM)-[0-9]{2}\.[0-9]+ \|' .agents/skills/*/SKILL.md | awk -F'|' '{gsub(/ /,"",$2); print $2}')
 tmp=$(mktemp)
 { [ -f "$ids" ] && grep -vE '^#|^$' "$ids" | awk '{print $1}'; echo "$current"; } | sort -V -u > "$tmp"
 {
@@ -38,4 +38,4 @@ tmp=$(mktemp)
     if [ -f "$ids" ] && grep -qE "^$id retired" "$ids" 2>/dev/null; then echo "$id retired"; else echo "$id"; fi
   done < "$tmp"
 } > "$ids.new" && mv "$ids.new" "$ids"; rm -f "$tmp"
-echo "wrote $out ($(grep -cE '^\| (LEG|SEC|OPS|ANA|ADS|SEO|GRW|TST|MET|AI|DSK|DSN)-' "$out") controls)"
+echo "wrote $out ($(grep -cE '^\| (LEG|SEC|OPS|ANA|ADS|SEO|GRW|TST|MET|AI|DSK|DSN|GAM)-' "$out") controls)"

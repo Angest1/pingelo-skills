@@ -3,13 +3,13 @@
 # Run from Git Bash, WSL, macOS or Linux. Dependency-free (bash, cp, find, sha256sum or shasum).
 #
 # Usage:
-#   scripts/install.sh --target ../my-project [--packs core,legal,security,ops,quality,mobile,growth,integrations,desktop,design|all] [--skills a,b] [--exclude c,d] [--remediation] [--mirror claude] [--dry-run]
+#   scripts/install.sh --target ../my-project [--packs core,legal,security,ops,quality,mobile,growth,integrations,desktop,design,games|all] [--skills a,b] [--exclude c,d] [--remediation] [--mirror claude] [--dry-run]
 #   scripts/install.sh --target ../my-project --check      # report drift against the lock and the library version
 #   --agents-md creates AGENTS.md from the template with only the routing rows of installed skills (if AGENTS.md exists, writes .agents/AGENTS.routing.md to merge)
 #   --skills installs exactly the named skills (plus --packs when both are given); --exclude removes names; without selection options the lock's selection is reused
 #   --force overwrites skills that were modified locally or that share a name with a project skill (default: skip them)
 #
-# Packs: core (universal procedure skills), legal, security (+ security-audit), ops, quality (tests), mobile, growth (analytics, ads, search), integrations (Meta, WhatsApp, AI providers; conditional), desktop, design (conditional). Default: core,legal,security,ops,quality.
+# Packs: core (universal procedure skills), legal, security (+ security-audit), ops, quality (tests), mobile, growth (analytics, ads, search), integrations (Meta, WhatsApp, AI providers; conditional), desktop, design, games (Three.js, Bevy; conditional). Default: core,legal,security,ops,quality.
 set -eu
 
 LIB="$(cd "$(dirname "$0")/.." && pwd)"
@@ -38,7 +38,7 @@ LOCK="$TARGET/.agents/pingelo.lock"
 lock_field() { [ -f "$LOCK" ] && tr -d '\r' < "$LOCK" | grep -m1 "^$1=" | cut -d= -f2- || true; }
 if [ -z "$PACKS$ONLY$EXCLUDE" ] && [ -f "$LOCK" ]; then PACKS="$(lock_field packs)"; ONLY="$(lock_field skills)"; EXCLUDE="$(lock_field exclude)"; fi
 [ -n "$PACKS$ONLY" ] || PACKS="$DEFAULT_PACKS"
-[ "$PACKS" = "all" ] && PACKS="core,legal,security,ops,quality,mobile,growth,integrations,desktop,design"
+[ "$PACKS" = "all" ] && PACKS="core,legal,security,ops,quality,mobile,growth,integrations,desktop,design,games"
 for n in $(echo "$ONLY,$EXCLUDE" | tr ',' ' '); do [ -f "$LIB/.agents/skills/$n/SKILL.md" ] || { echo "unknown skill: $n"; exit 2; }; done
 
 sha() { if command -v sha256sum >/dev/null 2>&1; then sha256sum; else shasum -a 256; fi; }

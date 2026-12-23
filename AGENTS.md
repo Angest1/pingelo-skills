@@ -44,6 +44,9 @@ Read only the matching skill **BEFORE** modifying code. Guardrail routers (`*`) 
 | `.agents/skills/growth-baseline/SKILL.md` | * touch GA4, GTM, AdSense, sitemaps, robots, canonicals, or Search Console |
 | `.agents/skills/design-baseline/SKILL.md` | * design, restyle, animate, critique, or audit any UI (router + conflict order) |
 | `.agents/skills/desktop-app-hardening/SKILL.md` | * touch desktop shells, native bridges, IPC/elevation, or installers |
+| `.agents/skills/web-game-dev/SKILL.md` | * touch Three.js/WebGL games or single-HTML 3D demos: lights, materials, shaders, fur, crowds, GLB, game loop |
+| `.agents/skills/desktop-game-dev/SKILL.md` | * create or change Rust/Bevy, Godot or Unreal games: camera, lights, materials, physics, GLB assets, hordes, disk cache, profiles |
+| `.agents/skills/procedural-game-pipeline/SKILL.md` | * plan a 3D game with all assets made by code: GDD, TDD, asset contract, roadmap, bpy characters, render review |
 | `.agents/skills/destructive-operations/SKILL.md` | add/change anything that deletes, overwrites, purges, or uninstalls |
 
 ## Core Engineering Rules

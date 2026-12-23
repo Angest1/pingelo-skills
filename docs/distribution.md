@@ -44,7 +44,7 @@ The library is the source of truth; projects hold installed copies plus a lock f
 ### Bash alternative (`scripts/install.sh`)
 
 1. In a project: `scripts/install.sh --target ../project --agents-md --remediation --mirror claude` (default packs: `core,legal,security,ops,quality`).
-   - Packs: `core` universal procedure skills; `legal`, `security`, `ops`, `quality` guardrails (default); `growth`, `integrations`, `mobile`, `desktop`, and `design` only when the project has them; `--skills` and `--exclude` for an exact selection; `all` for everything. Full table: `docs/getting-started.md`.
+   - Packs: `core` universal procedure skills; `legal`, `security`, `ops`, `quality` guardrails (default); `growth`, `integrations`, `mobile`, `desktop`, `design`, and `games` only when the project has them; `--skills` and `--exclude` for an exact selection; `all` for everything. Full table: `docs/getting-started.md`.
    - `--agents-md` creates `AGENTS.md` with routing rows only for installed skills (or writes `.agents/AGENTS.routing.md` when one exists).
    - `--remediation` installs the one-shot prompts into `.agents/remediation/` and adds that folder and `.agents/remediation-reports/` to `.gitignore`.
    - `--mirror claude` copies base and project skills to `.claude/skills/` for Claude Code.

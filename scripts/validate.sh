@@ -36,7 +36,7 @@ GSECTIONS=(
   "Anti-Patterns & Traps"
   "Remediation Prompt"
 )
-GPACKS="legal security ops mobile growth quality integrations desktop design"
+GPACKS="legal security ops mobile growth quality integrations desktop design games"
 ROUTER_FILES=()
 guardrail_count=0
 ALL_IDS_FILE=$(mktemp)
@@ -64,11 +64,11 @@ for dir in .agents/skills/*/; do
     for section in "${GSECTIONS[@]}"; do
       grep -qxF "## $section" "$file" || fail "$name: missing guardrail section '## $section'"
     done
-    rows=$(grep -cE '^\| (LEG|SEC|OPS|ANA|ADS|SEO|GRW|TST|MET|AI|DSK|DSN)-[0-9]{2}\.[0-9]+ \| .+ \| [CHML] \|$' "$file")
+    rows=$(grep -cE '^\| (LEG|SEC|OPS|ANA|ADS|SEO|GRW|TST|MET|AI|DSK|DSN|GAM)-[0-9]{2}\.[0-9]+ \| .+ \| [CHML] \|$' "$file")
     [ "$rows" -ge 3 ] || fail "$name: Controls table needs at least 3 rows like '| SEC-01.1 | rule | H |' (found $rows)"
-    badids=$(awk '/^## Controls/{f=1;next} /^## /{f=0} f' "$file" | grep -E '^\| [A-Z]{2,4}-[0-9]{2}\.[0-9]+ \|' | grep -vE '^\| (LEG|SEC|OPS|ANA|ADS|SEO|GRW|TST|MET|AI|DSK|DSN)-' | awk -F'|' '{gsub(/ /,"",$2); print $2}' | tr '\n' ' ')
-    [ -z "$badids" ] || fail "$name: control IDs with an unknown prefix (allowed: LEG SEC OPS ANA ADS SEO GRW TST MET AI DSK DSN): $badids"
-    grep -E '^\| (LEG|SEC|OPS|ANA|ADS|SEO|GRW|TST|MET|AI|DSK|DSN)-[0-9]{2}\.[0-9]+ \|' "$file" | awk -F'|' '{gsub(/ /,"",$2); print $2}' >> "$ALL_IDS_FILE"
+    badids=$(awk '/^## Controls/{f=1;next} /^## /{f=0} f' "$file" | grep -E '^\| [A-Z]{2,4}-[0-9]{2}\.[0-9]+ \|' | grep -vE '^\| (LEG|SEC|OPS|ANA|ADS|SEO|GRW|TST|MET|AI|DSK|DSN|GAM)-' | awk -F'|' '{gsub(/ /,"",$2); print $2}' | tr '\n' ' ')
+    [ -z "$badids" ] || fail "$name: control IDs with an unknown prefix (allowed: LEG SEC OPS ANA ADS SEO GRW TST MET AI DSK DSN GAM): $badids"
+    grep -E '^\| (LEG|SEC|OPS|ANA|ADS|SEO|GRW|TST|MET|AI|DSK|DSN|GAM)-[0-9]{2}\.[0-9]+ \|' "$file" | awk -F'|' '{gsub(/ /,"",$2); print $2}' >> "$ALL_IDS_FILE"
     # Remediation Prompt section must reference existing prompt files
     refs=$(awk '/^## Remediation Prompt/{f=1;next} /^## /{f=0} f' "$file" | grep -oE 'prompts/remediation/[0-9]{2}-[a-z0-9-]+\.md' | sort -u)
     [ -n "$refs" ] || fail "$name: Remediation Prompt section must cite prompts/remediation/NN-*.md"

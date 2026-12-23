@@ -15,11 +15,11 @@ New here? Read the full walkthrough in [`docs/getting-started.md`](docs/getting-
 ## What It Does
 
 - **Proportional Workflow (Hybrid SDD + ODD)** — Every task enters through `adaptive-workflow`, routing read-only questions and small changes to lightweight inline flows while escalating schema, API, auth, payments, legal, or architectural work to Full SDD ([`docs/odd-hybrid.md`](docs/odd-hybrid.md)).
-- **87 Skills & 648 Checkable Controls** — **27 Universal Skills** (stack-agnostic engineering procedures), **50 Guardrail Skills** across 9 domain packs (with stable IDs, detection, and fix recipes), and **10 third-party skills** pinned in [`skills-lock.json`](skills-lock.json).
+- **90 Skills & 757 Checkable Controls** — **27 Universal Skills** (stack-agnostic engineering procedures), **53 Guardrail Skills** across 10 domain packs (with stable IDs, detection, and fix recipes), and **10 third-party skills** pinned in [`skills-lock.json`](skills-lock.json).
 - **Deterministic Compliance Hooks (`.agents/hooks/`)** — Zero-dependency Node.js (`>= 20`) hooks that turn advisory skills into blocking checks: a `Read-Before-Write` domain gate, **85 static audit rules** across 10 domains, and Git `pre-commit` enforcement.
 - **Persistent Project Memory** — A 3-layer anti-rot memory system owned by each repo (`.agents/memory/MEMORY.md`, typed `topics/*.md`, and gitignored `.agents/local/HANDOFF.md`) with pre-compaction flush (`pre-compact.mjs`) and 7 automated hygiene rules.
 - **Bidirectional Hub-and-Spoke Sync** — Keep multiple repositories updated from one hub with 3-way `pull` (never overwriting local customizations or project skills), `promote` generic improvements back with anti-leak checks, and track project-specific adaptations as living skills ([`docs/living-skills.md`](docs/living-skills.md)).
-- **Audits, Remediation & Templates** — **52 one-shot remediation prompts** ([`prompts/remediation/`](prompts/remediation/README.md), gitignored on install), a heuristic scanner (`scripts/audit/scan.sh`), fail-to-pass test proof (`scripts/audit/red-green.sh`), isolated phase verification (`scripts/audit/verify-phase.sh`), targeted mutation batches (`scripts/audit/mutate-batch.py`), and **14 templates** (`templates/`).
+- **Audits, Remediation & Templates** — **57 one-shot remediation prompts** ([`prompts/remediation/`](prompts/remediation/README.md), gitignored on install), a heuristic scanner (`scripts/audit/scan.sh`), fail-to-pass test proof (`scripts/audit/red-green.sh`), isolated phase verification (`scripts/audit/verify-phase.sh`), targeted mutation batches (`scripts/audit/mutate-batch.py`), and **14 templates** (`templates/`).
 
 ---
 
@@ -84,11 +84,11 @@ Cross-machine override: set `AGENTS_HUB_PATH` (hub path) or `AGENTS_REGISTRY_PAT
 ## Skills & Packs
 
 - **27 Universal Skills** — Stack-agnostic procedures from discovery and specs to debugging, testing, review, memory, and release.
-- **50 Guardrail Skills in 9 Packs** — `legal` (9), `security` (13 + 1 third-party), `ops` (6), `quality` (2), `growth` (5), `integrations` (5), `mobile` (1), `desktop` (3), and `design` (6 + 9 third-party). Full control list in [`docs/control-catalog.md`](docs/control-catalog.md).
+- **53 Guardrail Skills in 10 Packs** — `legal` (9), `security` (13 + 1 third-party), `ops` (6), `quality` (2), `growth` (5), `integrations` (5), `mobile` (1), `desktop` (3), `design` (6 + 9 third-party), and `games` (3). Full control list in [`docs/control-catalog.md`](docs/control-catalog.md).
 - **10 Third-Party Skills** — Vendored and hash-verified via [`skills-lock.json`](skills-lock.json) and credited in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
 
 <details>
-<summary><strong>Browse all 27 Universal Skills & 10 Guardrail Routers</strong></summary>
+<summary><strong>Browse all 27 Universal Skills & 12 Guardrail Routers</strong></summary>
 
 ### Universal Skills (27)
 
@@ -135,6 +135,9 @@ Cross-machine override: set `AGENTS_HUB_PATH` (hub path) or `AGENTS_REGISTRY_PAT
 | [`growth-baseline`](.agents/skills/growth-baseline/SKILL.md) | Google Analytics, Tag Manager, AdSense, and Search Console / SEO |
 | [`design-baseline`](.agents/skills/design-baseline/SKILL.md) | UI/UX core, motion ergonomics, anti-slop audit, and third-party design skills |
 | [`desktop-app-hardening`](.agents/skills/desktop-app-hardening/SKILL.md) | desktop shells, native bridges, privileged IPC, and desktop releases |
+| [`web-game-dev`](.agents/skills/web-game-dev/SKILL.md) | Three.js / WebGL games: measured light contrast, materials, occlusion, Blender assets, fixed clock, GPU memory; asset-free photorealistic scenes and single-HTML prototypes |
+| [`desktop-game-dev`](.agents/skills/desktop-game-dev/SKILL.md) | Rust / Bevy games: headless simulation, HDR camera, Bevy-readable GLBs, versioned asset cache; Godot 4.8 and Unreal Engine 5.x baselines |
+| [`procedural-game-pipeline`](.agents/skills/procedural-game-pipeline/SKILL.md) | 3D games made only from code: game documents, asset contract, organic characters, bounded visual review with user approval; works with both engine skills |
 | [`destructive-operations`](.agents/skills/destructive-operations/SKILL.md) | safe-by-construction deletes, overwrites, purges, and uninstalls |
 
 </details>
@@ -150,9 +153,9 @@ pingelo-skills/
 │   ├── install.mjs            # Cross-platform installer (Claude, Gemini, Cursor, Git)
 │   ├── sync.mjs               # Hub-and-Spoke sync CLI (migrate, status, pull, promote)
 │   ├── hooks/                 # Blocking Read-Before-Write gate + 85 static rules + pre-compact
-│   ├── skills/                # 87 skills (27 universal, 50 guardrail, 10 third-party)
+│   ├── skills/                # 90 skills (27 universal, 53 guardrail, 10 third-party)
 │   └── test-*.mjs             # Automated node:test suites (hooks, memory, sync)
-├── prompts/remediation/       # 51 one-shot audit & fix prompts for existing repos
+├── prompts/remediation/       # 57 one-shot audit & fix prompts for existing repos
 ├── scripts/                   # Bash installer, validate.sh, scan.sh, red-green.sh, skill-sync.sh, harvest.sh
 ├── templates/                 # 14 SDD, ODD, compliance, and project-skill templates
 ├── docs/                      # Guides, methodology, control catalog, and checklists

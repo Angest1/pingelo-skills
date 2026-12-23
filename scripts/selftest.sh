@@ -316,6 +316,12 @@ check "rejects an invalid entry"            bash -c "CDN_IPS_V4_FILE='$CD/bad4' 
 check "keeps the last good file on failure" test "$(grep -c '^          - ' "$CD/out.yml")" -eq 8
 unset CDN_IPS_V4_FILE CDN_IPS_V6_FILE
 
+echo "== games: shared Blender script"
+BA="$LIB/.agents/skills/web-game-dev/scripts/blender_polish.py"; BB="$LIB/.agents/skills/desktop-game-dev/scripts/blender_polish.py"
+check "both copies are identical"           cmp -s "$BA" "$BB"
+PY=""; for c in python3 python; do "$c" -c 'import sys; sys.exit(sys.version_info < (3, 10))' >/dev/null 2>&1 && { PY="$c"; break; }; done
+if [ -n "$PY" ]; then check "the script is valid Python" "$PY" -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read())' "$BA"; else echo "  skip  no Python 3.10+: syntax of blender_polish.py not checked"; fi
+
 echo "== library structure"
 check "validate.sh passes"                  bash "$LIB/scripts/validate.sh"
 

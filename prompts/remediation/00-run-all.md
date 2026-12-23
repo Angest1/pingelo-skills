@@ -31,6 +31,7 @@ Wave 4, legal and privacy: `01-age-gate`, `02-third-party-assets`, `03-tracking-
 Wave 5, operations and clients: `23-container-traefik-vps`, `26-origin-lockdown` (only if a CDN or WAF fronts the site), `20-monitoring-backups-incident`, `24-android-hardening`.
 Wave 5b, data loss (any project with cleanup, purge, bulk delete or retention code): `40-destructive-operations`.
 Wave 5c, desktop (only if the project ships a desktop app): `41-desktop-app-hardening`, `42-local-privilege-ipc` (only with elevation, services or local channels), `43-desktop-release`.
+Wave 5e, games (only if the project is a game): `52-web-game-dev` for Three.js or WebGL, `53-desktop-game-dev` for Rust and Bevy, `54-godot-game` for Godot, `55-unreal-game` for Unreal Engine, then `56-procedural-game-pipeline` if its assets are made by code.
 Wave 5d, interface (only if the project has a UI): `39-design-baseline`.
 Wave 3b, quality (run early: every later fix needs honest tests): `32-test-integrity`, then `33-test-evidence`.
 Wave 3c, integrations (only if the profile lists Meta, WhatsApp or AI providers or chatbots; consent and secrets waves first): `34-meta-platform`, `35-whatsapp-embedded-signup`, `36-whatsapp-messaging`, `37-ai-providers`, `38-ai-chatbots`.

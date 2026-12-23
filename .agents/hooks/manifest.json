@@ -361,6 +361,30 @@
         "prompts/remediation/43-desktop-release.md"
       ]
     },
+    "games-web": {
+      "description": "Three.js/WebGL games: shaders, post-processing, lighting and three.js modules.",
+      "filePatterns": ["**/*.{glsl,vert,frag}", "**/*{postfx,PostFX,postprocessing,PostProcessing,shader,Shader,skybox,Skybox,SkySystem,threejs,webgl,WebGL}*.{ts,js,mjs}"],
+      "ignorePatterns": [],
+      "requiredReads": [".agents/skills/web-game-dev/SKILL.md"],
+      "ruleModules": [],
+      "skills": [".agents/skills/web-game-dev/SKILL.md"],
+      "remediations": ["prompts/remediation/52-web-game-dev.md"]
+    },
+    "games-desktop": {
+      "description": "Native games: Bevy modules and WGSL, Godot projects, Unreal projects (C++ only under Source/).",
+      "filePatterns": ["**/*.wgsl", "**/*bevy*.rs", "**/*.{gd,tscn,tres,gdshader}", "**/project.godot", "**/*.uproject", "**/*.Build.cs", "**/Source/**/*.{cpp,h}"],
+      "ignorePatterns": [],
+      "requiredReads": [".agents/skills/desktop-game-dev/SKILL.md"],
+      "ruleModules": [],
+      "skills": [".agents/skills/desktop-game-dev/SKILL.md"],
+      "remediations": ["prompts/remediation/53-desktop-game-dev.md", "prompts/remediation/54-godot-game.md", "prompts/remediation/55-unreal-game.md"]
+    },
+    "games-pipeline": {
+      "description": "Games made by code: Blender generators and the game documents.", "ignorePatterns": [], "ruleModules": [],
+      "filePatterns": ["**/tools/blender/**/*.py", "**/docs/{GDD,TDD,ASSET_CONTRACT}.md"],
+      "requiredReads": [".agents/skills/procedural-game-pipeline/SKILL.md"], "skills": [".agents/skills/procedural-game-pipeline/SKILL.md"],
+      "remediations": ["prompts/remediation/56-procedural-game-pipeline.md"]
+    },
     "memory": {
       "description": "Persistent agent memory index (MEMORY.md), typed topics, handoffs, and anti-rot hygiene.",
       "filePatterns": [".agents/memory/**/*.md", ".agents/local/HANDOFF.md", ".agents/local/MEMORY.local.md"],

@@ -38,6 +38,7 @@ Base skills say what must be true. Project skills record how this repository doe
 | `integrations` | 5 skills: Meta platform, WhatsApp Embedded Signup, WhatsApp messaging, AI providers, chatbots | only if the project uses Meta, WhatsApp or LLM providers |
 | `mobile` | 1 skill: Android hardening | only for Android apps |
 | `desktop` | 3 skills: desktop app hardening router, local privilege and IPC, desktop release | only for desktop apps |
+| `games` | 3 skills: `web-game-dev` (Three.js) and `desktop-game-dev` (Rust and Bevy, Godot 4.8, Unreal Engine 5.x), with a shared headless Blender script, and `procedural-game-pipeline` (planning and assets made by code) | only for games; use `--skills` to install one of them |
 | `design` | 4 skills (router + `ui-ux-core`, `ui-motion-ergonomics`, `ui-anti-slop-audit`) plus 9 third-party design skills (`THIRD-PARTY-NOTICES.md`) | only for projects with a user interface |
 
 Install conditional packs only when the feature exists: the compliance profile (section 5) says which. `--packs all` installs everything.
@@ -60,7 +61,7 @@ Options: `--packs=core,legal,security,ops,quality`, `--agents=claude,gemini,curs
 
 ```bash
 bash ~/src/pingelo-skills/scripts/install.sh --target . --agents-md --mirror claude
-# add --packs core,legal,security,ops,quality,growth,integrations,mobile,desktop,design (or all) to change the selection
+# add --packs core,legal,security,ops,quality,growth,integrations,mobile,desktop,design,games (or all) to change the selection
 ```
 
 What this does: copies the selected skills to `.agents/skills/`, the tools to `.agents/audit/`, the templates to `.agents/templates/`, writes `.agents/pingelo.lock` (versions and hashes), creates `AGENTS.md` with routing rows **only for installed skills**, mirrors installed base skills and the project's own skills to `.claude/skills/` for Claude Code, and adds a `.gitattributes` line that keeps scripts LF on Windows.
