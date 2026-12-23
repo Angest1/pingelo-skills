@@ -1,6 +1,6 @@
 # Remediation 45: UI Motion, Interaction & Ergonomics
 
-Controls: DSN-02.1 to DSN-02.23 | Skill: `.agents/skills/ui-motion-ergonomics/SKILL.md` (read it first if present; otherwise follow this prompt)
+Controls: DSN-02.1 to DSN-02.26 | Skill: `.agents/skills/ui-motion-ergonomics/SKILL.md` (read it first if present; otherwise follow this prompt)
 
 Goal: enforce responsive, physically grounded, compositor-only motion with `prefers-reduced-motion` support, proper popover/dropdown timing, and Fitts/Hick/Doherty ergonomics.
 
@@ -12,7 +12,7 @@ Goal: enforce responsive, physically grounded, compositor-only motion with `pref
 
 ## Step 1: Analyze (read-only)
 
-1. Scan stylesheets and animation components for layout-property animations (`width`, `height`, `top`, `left`, `margin`) and missing `prefers-reduced-motion: reduce` handling (`DSN-02.23`).
+1. Scan stylesheets and animation components for layout-property animations (`width`, `height`, `top`, `left`, `margin`) and missing `prefers-reduced-motion: reduce` handling (`DSN-02.20`).
 2. Inspect dropdowns (`~250ms ease-out`, `DSN-02.2`), exits (`0.6x-0.7x` entrance, `DSN-02.3`), popovers (`scale(0.95)` origin-anchored, `DSN-02.4`), everyday controls for unwanted bounce (`DSN-02.10`), and list staggers (`30-40ms`, max `~8` items, `DSN-02.1`).
 3. Audit key actions for `< 400ms` feedback (`DSN-02.19`), Fitts's Law placement/sizing (`DSN-02.17`), and Hick's Law progressive disclosure (`DSN-02.18`).
 
@@ -27,4 +27,4 @@ Replace layout-thrashing animations with `transform`/`opacity`, add `prefers-red
 
 ## Done when
 
-Every `DSN-02.1` to `DSN-02.23` control is verified with code or rendered evidence.
+Every `DSN-02.1` to `DSN-02.26` control is verified with code or rendered evidence.

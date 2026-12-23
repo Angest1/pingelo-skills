@@ -1,6 +1,6 @@
 # Remediation 46: UI Anti-Slop & Pre-Delivery Audit
 
-Controls: DSN-03.1 to DSN-03.24 | Skill: `.agents/skills/ui-anti-slop-audit/SKILL.md` (read it first if present; otherwise follow this prompt)
+Controls: DSN-03.1 to DSN-03.25 | Skill: `.agents/skills/ui-anti-slop-audit/SKILL.md` (read it first if present; otherwise follow this prompt)
 
 Goal: eliminate all 20 AI Design Slop clichés unless explicitly justified in `DESIGN.md`, and run the mandatory pre-delivery self-audit across all UI/UX controls.
 
@@ -27,4 +27,4 @@ Remove unrequested slop patterns, consolidate accent tokens, replace border/divi
 
 ## Done when
 
-Every `DSN-03.1` to `DSN-03.24` control is verified with rendered or code evidence.
+Every `DSN-03.1` to `DSN-03.25` control is verified with rendered or code evidence.

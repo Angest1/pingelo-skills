@@ -5,6 +5,19 @@ All notable changes to `pingelo-skills` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.0] - 2026-12-23
+
+### Added
+- **`ui-ux-core`**: DSN-01.20 to DSN-01.27. Areas that switch every color of their tone together, skeletons with the shape of the real view, branded loading screen, themes that differ from the first screen, tables as cards, landing rhythm, featured cards that fit, and admin views that use the width.
+- **`ui-motion-ergonomics`**: DSN-02.24 to DSN-02.26. Animated anchor links, header over pinned scenes, and live backgrounds that do not cost the first load.
+- **`ui-anti-slop-audit`**: DSN-03.25. Origin of every image, and AI images replaced or declared.
+- **`container-vps-hardening`**: OPS-01.20 and OPS-01.21. Live reload in development, and opening the development site from a phone through a tunnel.
+- **`test-evidence`**: TST-02.20. Visual review with data that fills the views.
+- **`release-validation`**: the running container is rebuilt and checked before handing over the turn.
+
+### Changed
+- DSN-03.24 no longer asks for a band half a viewport tall between sections: it left empty space.
+
 ## [1.12.0] - 2026-12-23
 
 ### Added
