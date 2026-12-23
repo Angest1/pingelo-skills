@@ -1,6 +1,6 @@
 # Remediation 09: Move sensitive data to environment variables; nothing exposed in frontend or git
 
-Controls: SEC-01.3 to SEC-01.8, SEC-01.12 | Skill: `.agents/skills/secrets-hygiene/SKILL.md`
+Controls: SEC-01.3 to SEC-01.8, SEC-01.12 | Skill: `.agents/skills/key-hygiene/SKILL.md`
 
 Goal: all sensitive configuration comes from the environment or a secret store, nothing sensitive is tracked in git, shipped in frontend bundles, baked into images or visible through debug endpoints.
 
@@ -44,7 +44,7 @@ Goal: all sensitive configuration comes from the environment or a secret store, 
 
 ## Human actions required
 
-- Set real values in the deployment secret store; rotate anything previously committed (see `08-secrets-scan`).
+- Set real values in the deployment secret store; rotate anything previously committed (see `08-key-scan`).
 - Restrict public map or geocoding tokens by domain and quota in the provider dashboard.
 
 ## Done when

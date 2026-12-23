@@ -33,7 +33,7 @@ Endpoint Checklist (the lightweight variant for any request handler):
 2. Rate limit tier assigned (`rate-limiting`); auth routes at most 5 attempts per 15 minutes.
 3. Input schema with length, count, range and depth bounds; body size cap (`input-hardening`).
 4. Output encoded for its context; no stack traces or internals in errors.
-5. No secret in code, logs, URL or frontend bundle (`secrets-hygiene`).
+5. No secret in code, logs, URL or frontend bundle (`key-hygiene`).
 6. Personal data minimal, logged without PII, covered by retention (`privacy-program`, `logging-audit`).
 7. Response caching decided deliberately (`cache-realtime`); personal responses `no-store`.
 8. Route registered in the endpoint inventory with auth, role and limit (`endpoint-inventory`).
@@ -44,7 +44,7 @@ Skill index:
 
 | Skill | Owns |
 |---|---|
-| `secrets-hygiene` | hardcoded secrets, env vars, bundle and git exposure |
+| `key-hygiene` | hardcoded secrets, env vars, bundle and git exposure |
 | `rate-limiting` | global and auth limits, proxy IP trust, quotas |
 | `input-hardening` | validation, payload caps, sanitization, SSRF |
 | `auth-hardening` | passwords, JWT and sessions, MFA, OAuth, tokens |

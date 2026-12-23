@@ -33,7 +33,7 @@ Write `.agents/remediation-reports/37-ai-providers-<YYYY-MM-DD>.md` with a table
 ## Step 3: Fix
 
 1. Create `docs/ai/providers.md` from the inventory (use case, data classes, provider and surface, model, region, retention and training posture, DPA, owner, date).
-2. Move any browser-side or mobile-side provider call behind a server endpoint; remove public env prefixes and `dangerouslyAllowBrowser`; rotate exposed keys (`08-secrets-scan`).
+2. Move any browser-side or mobile-side provider call behind a server endpoint; remove public env prefixes and `dangerouslyAllowBrowser`; rotate exposed keys (`08-key-scan`).
 3. Introduce a single `LlmClient` gateway that owns model ids (configuration), timeouts, retries with jitter, token caps, redaction, cost metering, logging, circuit breaker and kill switch; migrate all features to it.
 4. Put production on an approved surface and tier (billed key or Vertex AI for Gemini, project-scoped keys for OpenAI); replace long-lived Google keys with service accounts where possible; set region or endpoint to meet residency.
 5. Apply data minimization and redaction before sending; block credentials and special-category data; respect the age policy for minors.

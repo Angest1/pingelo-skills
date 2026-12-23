@@ -94,13 +94,13 @@ export const rules = [
     id: 'ops-dockerfile-no-secret-env',
     domain: 'ops-devops',
     severity: 'error',
-    source: '.agents/skills/secrets-hygiene/SKILL.md',
+    source: '.agents/skills/key-hygiene/SKILL.md',
     check(ctx) {
       if (!DOCKERFILE_RE.test(ctx.relPath)) return [];
       return scanLines(ctx, /^\s*(?:ENV|ARG)\s+[A-Z0-9_]*(?:SECRET|PASSWORD|TOKEN|API_KEY|PRIVATE)[A-Z0-9_]*\s*=/i, {
         id: 'ops-dockerfile-no-secret-env',
         severity: 'error',
-        source: '.agents/skills/secrets-hygiene/SKILL.md',
+        source: '.agents/skills/key-hygiene/SKILL.md',
         message: 'Secret or token baked into Dockerfile ENV/ARG layer.',
         fix: 'Inject secrets at runtime via environment/secrets store or BuildKit --mount=type=secret.',
       });

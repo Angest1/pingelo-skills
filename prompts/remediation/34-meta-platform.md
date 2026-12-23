@@ -31,7 +31,7 @@ Write `.agents/remediation-reports/34-meta-platform-<YYYY-MM-DD>.md` with a tabl
 
 ## Step 3: Fix
 
-1. Move every secret and token server-side and into the secret store; delete leaked values from code and plan rotation (`08-secrets-scan`, `09-env-exposure`).
+1. Move every secret and token server-side and into the secret store; delete leaked values from code and plan rotation (`08-key-scan`, `09-env-exposure`).
 2. Implement or repair the webhook handshake (random verify token separate from the app secret) and POST verification over the raw body with constant-time comparison; reject before any side effect.
 3. Acknowledge with 200, process asynchronously, deduplicate by event id with a unique constraint, handle batches and unknown event types, add a route-level rate limit and body cap, exclude the route from CSRF and cookie auth.
 4. Pin the Graph API version in one configuration constant; remove unversioned calls; record the retirement date and schedule the upgrade.

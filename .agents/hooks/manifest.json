@@ -38,6 +38,7 @@
         ".agents/skills/performance-benchmarking/SKILL.md",
         ".agents/skills/performance-review/SKILL.md",
         ".agents/skills/phase-orchestration/SKILL.md",
+        ".agents/skills/pingelo-mcp/SKILL.md",
         ".agents/skills/planning/SKILL.md",
         ".agents/skills/project-discovery/SKILL.md",
         ".agents/skills/regression-analysis/SKILL.md",
@@ -106,7 +107,7 @@
       "ignorePatterns": [],
       "requiredReads": [
         ".agents/skills/hardening-baseline/SKILL.md",
-        ".agents/skills/secrets-hygiene/SKILL.md",
+        ".agents/skills/key-hygiene/SKILL.md",
         ".agents/skills/input-hardening/SKILL.md"
       ],
       "ruleModules": [
@@ -121,7 +122,7 @@
         ".agents/skills/logging-audit/SKILL.md",
         ".agents/skills/payments-security/SKILL.md",
         ".agents/skills/rate-limiting/SKILL.md",
-        ".agents/skills/secrets-hygiene/SKILL.md",
+        ".agents/skills/key-hygiene/SKILL.md",
         ".agents/skills/security-audit/SKILL.md",
         ".agents/skills/storage-uploads/SKILL.md",
         ".agents/skills/supply-chain-hygiene/SKILL.md",
@@ -130,7 +131,7 @@
       ],
       "remediations": [
         "prompts/remediation/07-rate-limiting.md",
-        "prompts/remediation/08-secrets-scan.md",
+        "prompts/remediation/08-key-scan.md",
         "prompts/remediation/09-env-exposure.md",
         "prompts/remediation/10-input-payload.md",
         "prompts/remediation/11-full-security-audit.md",

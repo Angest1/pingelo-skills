@@ -165,6 +165,7 @@ function runCheck(targetDir, agents) {
     '.agents/hooks/track-reads.mjs',
     '.agents/hooks/gate-reads.mjs',
     '.agents/hooks/heavy-command-guard.mjs',
+    '.agents/hooks/pingelo-mcp-guard.mjs',
     '.agents/hooks/audit-rules.mjs',
   ];
   for (const rel of mustExist) {

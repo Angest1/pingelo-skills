@@ -1,6 +1,6 @@
 # Remediation 08: Scan for hardcoded secrets (tree and history)
 
-Controls: SEC-01.1, SEC-01.2, SEC-01.9, SEC-01.10, SEC-01.11 | Skill: `.agents/skills/secrets-hygiene/SKILL.md`
+Controls: SEC-01.1, SEC-01.2, SEC-01.9, SEC-01.10, SEC-01.11 | Skill: `.agents/skills/key-hygiene/SKILL.md`
 
 Goal: find every hardcoded API key, token, password or private key in code, configuration, history and built artifacts; list what must be rotated; remove it safely.
 
@@ -11,7 +11,7 @@ Goal: find every hardcoded API key, token, password or private key in code, conf
 - Never print real secrets or personal data. In reports show at most the first 4 characters plus the provider name.
 - No destructive commands (no `git reset --hard`, force-push, database drops, `rm -rf` outside build output). Leave changes uncommitted unless the project's AGENTS.md says otherwise.
 - Discover the real stack from manifests first (Laravel, Next.js, Node, Android, Docker, Traefik...). Use the project's own test runner and linters.
-- Write the report to `.agents/remediation-reports/08-secrets-scan-<YYYY-MM-DD>.md` using `.agents/templates/remediation-report.md`. That folder is gitignored: never commit it.
+- Write the report to `.agents/remediation-reports/08-key-scan-<YYYY-MM-DD>.md` using `.agents/templates/remediation-report.md`. That folder is gitignored: never commit it.
 - Anything only a human can do (provider dashboards, registrations, counsel review, key rotation at the vendor) goes under "Human actions required", never silently skipped.
 - If `docs/compliance-profile.md` exists, respect it; otherwise infer the profile from code, state your assumptions at the top of the report, and treat unknowns as applicable.
 

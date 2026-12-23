@@ -10,6 +10,7 @@ Read only the matching skill **BEFORE** modifying code. Guardrail routers (`*`) 
 |---|---|
 | `.agents/skills/adaptive-workflow/SKILL.md` | start any task (triage Tier 0–3: Read-Only, ODD Inline, ODD Feature Spec, Full SDD) |
 | `.agents/skills/project-discovery/SKILL.md` | explore this repo and detect real tools, scripts, and conventions |
+| `.agents/skills/pingelo-mcp/SKILL.md` | explore unfamiliar code, search the whole repo, or refactor exported symbols (code graph over MCP) |
 | `.agents/skills/brainstorming/SKILL.md` | diverge on options, scope, and risks before fixing requirements |
 | `.agents/skills/grill-me/SKILL.md` | resolve unconfirmed assumptions with closed, option-based questions |
 | `.agents/skills/requirements/SKILL.md` | define scope, user stories, and acceptance criteria |

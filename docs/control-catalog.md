@@ -99,18 +99,18 @@ Severity: C critical (blocks release), H high, M medium, L low.
 | SEC-00.3 | Each fixed vulnerability has a regression test (`security-review` rule) | H | `hardening-baseline` |
 | SEC-00.4 | Every security control (CSRF check, session and role check, rate limit, permission and ownership filter, size or count cap, signature check) has a test that fails when that control is removed or inverted, with the right outcome asserted (403, 429, nothing written). It is proved with a targeted mutation when the phase closes; a control that works but that no test protects counts as open | H | `hardening-baseline` |
 | SEC-00.5 | Records with a lifecycle (quotes, orders, invoices, subscriptions, accounts) follow the transition table of the specification: the server refuses every transition and side effect the table does not allow (payments, documents, notifications), the write is conditional on the expected state (`UPDATE ... WHERE id = ? AND status = ?`, zero rows means conflict), and tests cover the forbidden transitions, not only the allowed ones | H | `hardening-baseline` |
-| SEC-01.1 | No credential, token, private key or connection string with a password appears in tracked files | C | `secrets-hygiene` |
-| SEC-01.2 | Git history is scanned; any secret ever committed is rotated first, then removed from history if the repository is shared | C | `secrets-hygiene` |
-| SEC-01.3 | Secrets load from environment or a secret store; `.env*` is ignored by git and Docker; `.env.example` holds placeholders only | H | `secrets-hygiene` |
-| SEC-01.4 | Configuration is validated at boot and the process fails fast when a required secret is missing or still a placeholder | M | `secrets-hygiene` |
-| SEC-01.5 | Client bundles contain no secrets: only deliberately public values use `NEXT_PUBLIC_`, `VITE_`, `REACT_APP_` or `EXPO_PUBLIC_` prefixes; built output is scanned | C | `secrets-hygiene` |
-| SEC-01.6 | Public keys that must ship to clients (map tokens, publishable keys) are restricted by domain or referrer and quota | M | `secrets-hygiene` |
-| SEC-01.7 | Laravel: `env()` is used only inside `config/*.php`; production runs `config:cache` and `APP_DEBUG=false` | M | `secrets-hygiene` |
-| SEC-01.8 | Docker images carry no secrets in `ENV`, `ARG`, copied files or layers; compose uses secrets or an out-of-repo env file | H | `secrets-hygiene` |
-| SEC-01.9 | CI runs secret scanning and a pre-commit hook; push protection is enabled on the host | H | `secrets-hygiene` |
-| SEC-01.10 | Android: no keys in `BuildConfig`, resources or assets; signing material and `local.properties` stay out of git | H | `secrets-hygiene` |
-| SEC-01.11 | Signing, webhook and encryption keys are random (at least 256 bits), per environment, and have a documented rotation procedure | M | `secrets-hygiene` |
-| SEC-01.12 | Debug endpoints, `phpinfo`, env dumps and verbose error pages that print configuration do not exist in production | H | `secrets-hygiene` |
+| SEC-01.1 | No credential, token, private key or connection string with a password appears in tracked files | C | `key-hygiene` |
+| SEC-01.2 | Git history is scanned; any secret ever committed is rotated first, then removed from history if the repository is shared | C | `key-hygiene` |
+| SEC-01.3 | Secrets load from environment or a secret store; `.env*` is ignored by git and Docker; `.env.example` holds placeholders only | H | `key-hygiene` |
+| SEC-01.4 | Configuration is validated at boot and the process fails fast when a required secret is missing or still a placeholder | M | `key-hygiene` |
+| SEC-01.5 | Client bundles contain no secrets: only deliberately public values use `NEXT_PUBLIC_`, `VITE_`, `REACT_APP_` or `EXPO_PUBLIC_` prefixes; built output is scanned | C | `key-hygiene` |
+| SEC-01.6 | Public keys that must ship to clients (map tokens, publishable keys) are restricted by domain or referrer and quota | M | `key-hygiene` |
+| SEC-01.7 | Laravel: `env()` is used only inside `config/*.php`; production runs `config:cache` and `APP_DEBUG=false` | M | `key-hygiene` |
+| SEC-01.8 | Docker images carry no secrets in `ENV`, `ARG`, copied files or layers; compose uses secrets or an out-of-repo env file | H | `key-hygiene` |
+| SEC-01.9 | CI runs secret scanning and a pre-commit hook; push protection is enabled on the host | H | `key-hygiene` |
+| SEC-01.10 | Android: no keys in `BuildConfig`, resources or assets; signing material and `local.properties` stay out of git | H | `key-hygiene` |
+| SEC-01.11 | Signing, webhook and encryption keys are random (at least 256 bits), per environment, and have a documented rotation procedure | M | `key-hygiene` |
+| SEC-01.12 | Debug endpoints, `phpinfo`, env dumps and verbose error pages that print configuration do not exist in production | H | `key-hygiene` |
 | SEC-02.1 | A default limiter applies to all routes automatically; adding a route cannot bypass it | H | `rate-limiting` |
 | SEC-02.2 | Auth routes (login, register, forgot, reset, OTP or 2FA verify, resend, magic link, OAuth callback) allow at most 5 attempts per 15 minutes per IP plus normalized identifier, with a wider per-IP and per-identifier backstop | C | `rate-limiting` |
 | SEC-02.3 | Verification codes are single-use, expire in 10 minutes or less and lock after 5 failures | H | `rate-limiting` |

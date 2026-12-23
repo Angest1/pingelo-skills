@@ -9,7 +9,7 @@ export const rules = [
     id: 'sec-no-hardcoded-secrets',
     domain: 'security',
     severity: 'error',
-    source: '.agents/skills/secrets-hygiene/SKILL.md',
+    source: '.agents/skills/key-hygiene/SKILL.md',
     check(ctx) {
       if (/\.(?:example|sample|template|md)$/i.test(ctx.relPath)) return [];
       return scanLines(
@@ -18,7 +18,7 @@ export const rules = [
         {
           id: 'sec-no-hardcoded-secrets',
           severity: 'error',
-          source: '.agents/skills/secrets-hygiene/SKILL.md',
+          source: '.agents/skills/key-hygiene/SKILL.md',
           message: 'Hardcoded secret, API key, private key, or DB credential detected.',
           fix: 'Move the credential to an environment variable or secret vault and rotate if committed.',
         },
@@ -30,7 +30,7 @@ export const rules = [
     id: 'sec-no-public-env-secret',
     domain: 'security',
     severity: 'error',
-    source: '.agents/skills/secrets-hygiene/SKILL.md',
+    source: '.agents/skills/key-hygiene/SKILL.md',
     check(ctx) {
       return scanLines(
         ctx,
@@ -38,7 +38,7 @@ export const rules = [
         {
           id: 'sec-no-public-env-secret',
           severity: 'error',
-          source: '.agents/skills/secrets-hygiene/SKILL.md',
+          source: '.agents/skills/key-hygiene/SKILL.md',
           message: 'Secret or private token exposed via a client-public env prefix.',
           fix: 'Remove the public prefix and read the secret strictly on the server.',
         },
@@ -212,7 +212,7 @@ export const rules = [
     id: 'sec-gitignore-env',
     domain: 'security',
     severity: 'error',
-    source: '.agents/skills/secrets-hygiene/SKILL.md',
+    source: '.agents/skills/key-hygiene/SKILL.md',
     check(ctx) {
       if (!/(?:^|\/)\.gitignore$/.test(ctx.relPath)) return [];
       if (/^\.env(?:\b|\*|\.)/m.test(ctx.content)) return [];
@@ -221,7 +221,7 @@ export const rules = [
           ruleId: 'sec-gitignore-env',
           line: 1,
           severity: 'error',
-          source: '.agents/skills/secrets-hygiene/SKILL.md',
+          source: '.agents/skills/key-hygiene/SKILL.md',
           message: '.gitignore does not exclude .env files.',
           fix: 'Add .env and .env.* (with !.env.example) to .gitignore.',
         },

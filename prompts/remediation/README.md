@@ -27,8 +27,8 @@ One prompt per control group. Each prompt analyzes an existing project, writes a
 | `05-subscription-disclosure.md` | LEG-05 | `billing-disclosure` |
 | `06-dmca-ip-licenses.md` | LEG-06 | `ip-dmca` |
 | `07-rate-limiting.md` | SEC-02 | `rate-limiting` |
-| `08-secrets-scan.md` | SEC-01 (find and rotate) | `secrets-hygiene` |
-| `09-env-exposure.md` | SEC-01 (env, frontend, git, images) | `secrets-hygiene` |
+| `08-key-scan.md` | SEC-01 (find and rotate) | `key-hygiene` |
+| `09-env-exposure.md` | SEC-01 (env, frontend, git, images) | `key-hygiene` |
 | `10-input-payload.md` | SEC-03 | `input-hardening` |
 | `11-full-security-audit.md` | all SEC and OPS | `hardening-baseline`, `security-audit` |
 | `12-privacy-program.md` | LEG-07 | `privacy-program` |

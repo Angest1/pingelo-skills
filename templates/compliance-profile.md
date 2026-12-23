@@ -53,7 +53,7 @@
 | `google-analytics` | | | | | |
 | `google-adsense` | | | | | |
 | `seo-search-console` | | | | | |
-| `secrets-hygiene` | yes | always | | | |
+| `key-hygiene` | yes | always | | | |
 | `rate-limiting` | yes | always | | | |
 | `input-hardening` | yes | always | | | |
 | `auth-hardening` | | | | | |

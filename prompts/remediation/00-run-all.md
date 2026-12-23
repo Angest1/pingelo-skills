@@ -24,7 +24,7 @@ Goal: bring an existing project under the guardrail packs in a safe order, one p
 
 ## Step 2: Run order (each in a fresh session; paste the prompt file, do not paraphrase)
 
-Wave 1, urgent exposure: `08-secrets-scan`, `09-env-exposure`, `25-supply-chain`.
+Wave 1, urgent exposure: `08-key-scan`, `09-env-exposure`, `25-supply-chain`.
 Wave 2, attack surface: `07-rate-limiting`, `10-input-payload`, `15-auth-session`, `16-tenant-isolation`, `17-endpoint-inventory`.
 Wave 3, platform: `14-web-hardening`, `18-storage-uploads`, `21-cache-sse`, `22-payments-webhooks`, `19-logging-audit`.
 Wave 4, legal and privacy: `01-age-gate`, `02-third-party-assets`, `03-tracking-session-replay`, `04-email-unsubscribe`, `05-subscription-disclosure`, `06-dmca-ip-licenses`, `12-privacy-program`, `13-legal-pages-clickwrap`.

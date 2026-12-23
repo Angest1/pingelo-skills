@@ -31,7 +31,7 @@ Pre-launch, quarterly review, after a major feature, when adopting the packs int
 Run order (secrets first because exposed credentials may need immediate rotation):
 
 1. `test-integrity`, `test-evidence` (honest tests first: every later fix needs trustworthy evidence)
-2. `secrets-hygiene`, `supply-chain-hygiene`
+2. `key-hygiene`, `supply-chain-hygiene`
 3. `rate-limiting`, `input-hardening`, `auth-hardening`, `tenant-isolation`
 4. `endpoint-inventory`, `web-hardening`, `storage-uploads`, `cache-realtime`, `payments-security`
 5. `logging-audit`, `monitoring-incident`, `container-vps-hardening`, `android-hardening`

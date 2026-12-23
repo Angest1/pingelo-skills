@@ -6,6 +6,7 @@ export const END_MARK = '<!-- END AGENT-SKILLS -->';
 export const GIT_BEGIN = '# BEGIN AGENT-SKILLS-HOOK';
 export const GIT_END = '# END AGENT-SKILLS-HOOK';
 const HOOK_SIG = '.agents/hooks/';
+const PINGELO_GUARD = 'node ".agents/hooks/pingelo-mcp-guard.mjs"';
 
 function readJsonSafe(file) {
   if (!fs.existsSync(file)) return {};
@@ -55,6 +56,9 @@ export function buildAgentBlock(manifest) {
     '### Persistent Agent Memory (`.agents/memory/`)',
     '- Index: `.agents/memory/MEMORY.md` (`<= 150` lines) -> links to `.agents/memory/topics/*.md` | Handoff: `.agents/local/HANDOFF.md`.',
     '- Protocol (required before editing memory): `.agents/skills/memory-protocol/SKILL.md`.',
+    '',
+    '### Code Exploration',
+    '- Before exploring an unfamiliar area, searching the whole repository or refactoring exported symbols: `.agents/skills/pingelo-mcp/SKILL.md`.',
     '',
     'Verify manually: `node .agents/hooks/audit-rules.mjs --changed`',
   );
@@ -110,6 +114,10 @@ export function configureClaude(targetDir, manifest, uninstall = false) {
       matcher: 'Bash|PowerShell',
       hooks: [{ type: 'command', command: 'node ".agents/hooks/heavy-command-guard.mjs"' }],
     },
+    {
+      matcher: 'Read|Grep|Bash|PowerShell',
+      hooks: [{ type: 'command', command: PINGELO_GUARD }],
+    },
   ]);
   data.hooks.PostToolUse = mergeHookList(data.hooks.PostToolUse, [
     {
@@ -154,6 +162,10 @@ export function configureGemini(targetDir, manifest, uninstall = false) {
       matcher: 'run_shell_command',
       hooks: [{ type: 'command', command: 'node ".agents/hooks/heavy-command-guard.mjs"' }],
     },
+    {
+      matcher: 'read_file|read_many_files|view_file|grep_search|search_file_content|run_shell_command|run_command',
+      hooks: [{ type: 'command', command: PINGELO_GUARD }],
+    },
   ]);
   data.hooks.AfterTool = mergeHookList(data.hooks.AfterTool, [
     {
@@ -194,9 +206,11 @@ export function configureCursor(targetDir, manifest, uninstall = false) {
   data.hooks = data.hooks || {};
   data.hooks.preToolUse = mergeHookList(data.hooks.preToolUse, [
     { command: 'node ".agents/hooks/gate-reads.mjs"' },
+    { command: PINGELO_GUARD },
   ]);
   data.hooks.beforeShellExecution = mergeHookList(data.hooks.beforeShellExecution, [
     { command: 'node ".agents/hooks/heavy-command-guard.mjs"' },
+    { command: PINGELO_GUARD },
   ]);
   data.hooks.postToolUse = mergeHookList(data.hooks.postToolUse, [
     { command: 'node ".agents/hooks/track-reads.mjs"' },

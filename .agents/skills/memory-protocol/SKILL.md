@@ -118,7 +118,7 @@ Run `node .agents/hooks/audit-rules.mjs --changed` after editing memory files to
 ## Failure Handling & Rollback
 
 - **Stale or broken anchor**: inspect the live codebase; update `anchors` and `last_verified` if the rule still holds, or delete the obsolete topic and remove its link from `MEMORY.md`.
-- **Accidental secret written**: remove it immediately from `.agents/memory/` or `.agents/local/`, rewrite git history if committed, and rotate the exposed credential (`secrets-hygiene`).
+- **Accidental secret written**: remove it immediately from `.agents/memory/` or `.agents/local/`, rewrite git history if committed, and rotate the exposed credential (`key-hygiene`).
 - **Index bloat (`> 150` lines)**: merge overlapping topics and prune obsolete entries instead of raising the line budget.
 
 ## Success Criteria

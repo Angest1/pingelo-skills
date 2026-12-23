@@ -31,7 +31,7 @@ Goal: reproducible installs, known vulnerabilities blocked, slower trust for fre
 2. Upgrade vulnerable packages with the smallest compatible version bumps; run the test suite after each group; list any that cannot be upgraded with a mitigation note.
 3. Add automated updates (Dependabot or Renovate) with grouped minor and patch updates and a minimum release age of 7 to 14 days where the tool supports it; for pnpm use its release-age setting if the installed version has it.
 4. Pin CI actions by full commit SHA with a version comment; add least-privilege `permissions:` blocks; restrict secrets from fork PRs.
-5. Add jobs: dependency audit, image scan (Trivy or Grype), license check, secret scan (see `08-secrets-scan`); fail on High or Critical.
+5. Add jobs: dependency audit, image scan (Trivy or Grype), license check, secret scan (see `08-key-scan`); fail on High or Critical.
 6. Generate an SBOM (CycloneDX or SPDX) on release builds.
 7. Remove unused dependencies; avoid adding new ones (`.agents/skills/minimal-change/SKILL.md`).
 
