@@ -16,7 +16,7 @@ The library is the source of truth; projects hold installed copies plus a lock f
 
 ## Recommended flow (Hub-and-Spoke with Node.js `>= 20`)
 
-1. **In the hub**: edit skills or hooks, run the test suites (`node .agents/test-hooks.mjs`, `test-memory.mjs`, `test-sync.mjs`, `bash scripts/validate.sh`), bump `VERSION`, update `CHANGELOG.md`, and tag the release.
+1. **In the hub**: edit skills or hooks, run the test suites (`node .agents/test-hooks.mjs`, `test-memory.mjs`, `test-sync.mjs`, `test-reframe-game.mjs`, `test-reframe-app.mjs`, `test-video-prod.mjs`, `test-video-qa.mjs`, `bash scripts/validate.sh`), bump `VERSION`, update `CHANGELOG.md`, and tag the release.
 2. **Install into a project**:
    ```bash
    node ~/src/pingelo-skills/.agents/install.mjs ../project --agents=all

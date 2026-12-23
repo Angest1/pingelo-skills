@@ -11,6 +11,8 @@ import { buildSessionMessage } from './hooks/session-start.mjs';
 
 // The assertions are in the default language, whatever this machine uses.
 delete process.env.PINGELO_LANG;
+// The installer also turns on the pingelo server of this machine when this is set: the suite must not depend on it.
+delete process.env.PINGELO_MCP_HOME;
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..');

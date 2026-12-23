@@ -12,7 +12,7 @@
 [ Core Agent Governance ]   ───▶ AGENTS.md (Root Guidelines & Knowledge Map)
                                        │
                                        ▼
-[ Reusable Skill Library ]  ───▶ .agents/skills/<skill-name>/SKILL.md (27 Universal + 50 Guardrail + 10 Third-Party)
+[ Reusable Skill Library ]  ───▶ .agents/skills/<skill-name>/SKILL.md (30 Universal + 53 Guardrail + 10 Third-Party)
                                        │
                                        ▼
 [ Deterministic Enforcement ] ─▶ .agents/hooks/ (Read-Before-Write gate, 85 static rules, pre-compact, Git pre-commit)
@@ -30,7 +30,7 @@
 
 AI agents interact with the repository through `AGENTS.md`. The knowledge map serves as a low-overhead, deterministic index:
 
-1. **Context Economy**: Agents do not load all 27 universal skills into context simultaneously.
+1. **Context Economy**: Agents do not load all 30 universal skills into context simultaneously.
 2. **Deterministic Triggering**: When an agent detects a specific intent (e.g., "touching database schemas", "writing unit tests"), the routing table directs the agent to read only the specific `.agents/skills/<name>/SKILL.md` needed.
 3. **Living Extensibility**: Projects adopting `pingelo-skills` can add their own domain-specific skills (e.g., `.agents/skills/billing/SKILL.md`, `.agents/skills/map-engine/SKILL.md`) directly to the knowledge map without modifying the core system architecture.
 

@@ -5,6 +5,26 @@ All notable changes to `pingelo-skills` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.0] - 2026-12-23
+
+### Added
+- **`video-prod`** (universal, pack `core`): videos as code, audio first and headless, from a versioned `video.spec.json` (template included). `references/video-craft-lexicon.md` holds 37 techniques in 6 sections and 4 presets by video type.
+- **`video-prod/scripts/video-qa.mjs`**: Node.js with the system `ffmpeg` and `ffprobe`. Checks resolution, frame rate, audio and video length, loudness, true peak, black frames and silence, and draws one contact sheet with the safe zones. Without FFmpeg it exits with code 3 and a clear message. `.agents/test-video-qa.mjs` covers it, with real clips when FFmpeg is available.
+- **Read gate for videos** (`.agents/hooks/lib/video-prod.mjs`), with `PINGELO_VIDEO_PROD_MODE`, `PINGELO_VIDEO_PROD_MIN_LINES` and `PINGELO_SKIP_VIDEO_PROD`. `lib/craft-router.mjs` gives each file one owner, in the order `video-prod`, `reframe-game`, `reframe-app`.
+- **`reframe-app`** (universal, pack `core`): turns vague web, SaaS, PWA or API requests into 5 to 8 named techniques with budgets, contracts and a failure path before coding. `references/app-craft-lexicon.md` holds 54 techniques in 6 sections and 3 product presets, read one section at a time.
+- **Read gate for apps** (`.agents/hooks/lib/app-reframe.mjs`): in web, SaaS and backend projects, a new product file or an edit of 25 or more new or modified lines needs `reframe-app` read once per session. A gameplay file never reaches it. Configure it with `PINGELO_APP_REFRAME_MODE`, `PINGELO_APP_REFRAME_MIN_LINES` and `PINGELO_SKIP_REFRAME_APP`. The three gates share `lib/reframe-core.mjs`.
+- **`reframe-game`** (universal, pack `games`): turns vague game requests into 5 to 8 named techniques with starting numbers and an architecture safeguard before coding. `references/game-craft-lexicon.md` holds 54 techniques in 6 sections and 3 genre presets, read one section at a time.
+- **Read gate for games** (`.agents/hooks/lib/game-reframe.mjs`): in game projects, a new gameplay file or an edit of 25 or more new or modified lines needs `reframe-game` read once per session. Smaller edits, other projects and projects without the skill pass. Configure it with `PINGELO_GAME_REFRAME_MODE`, `PINGELO_GAME_REFRAME_MIN_LINES` and `PINGELO_SKIP_REFRAME_GAME`.
+- `/reframe-app`, `/reframe-game` and `/video-prod` commands for Claude Code.
+- `scripts/check-reframe-skills.mjs`, called by `scripts/validate.sh`: size budget, anchors, presets, and that presets cite only catalogued techniques. `.agents/test-reframe-game.mjs`, `.agents/test-reframe-app.mjs` and `.agents/test-video-prod.mjs` cover it, the installation and the gates.
+
+### Changed
+- `web-game-dev`, `desktop-game-dev` and `procedural-game-pipeline` point to `reframe-game` for mechanics design and juice passes; `design-baseline`, `hardening-baseline`, `architecture` and `performance-review` point to `reframe-app`.
+
+### Fixed
+- The test suites no longer depend on `PINGELO_MCP_HOME`. On a machine that had it set, `test-pingelo-guard.mjs` failed 2 of 5 tests because the installer turned the real server on. A new test covers that switch with a fake checkout.
+- `test-hooks.mjs` measures hook latency as `test-memory.mjs` does: a warm-up run, then the median minus a bare Node start, with a budget of 100 ms. The old limit of 150 ms included the Node start and failed at random on a busy machine.
+
 ## [1.10.0] - 2026-12-23
 
 ### Added

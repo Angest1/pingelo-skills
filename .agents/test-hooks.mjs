@@ -15,6 +15,8 @@ import { MEMORY_FIXTURES } from './hooks/lib/test-fixtures-memory.mjs';
 import { UI_AND_GLOBAL_FIXTURES } from './hooks/lib/test-fixtures-ui.mjs';
 import { getAllStaticRuleIds } from './hooks/rules/index.mjs';
 
+// The installer also turns on the pingelo server of this machine when this is set: the suite must not depend on it.
+delete process.env.PINGELO_MCP_HOME;
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..');
 const MANIFEST = loadManifest(REPO_ROOT);
@@ -256,7 +258,7 @@ test('3. 100% deterministic auditor coverage: dirty & clean fixtures for all sta
   }
 });
 
-test('4. Idempotent installer (2x runs, preserves existing configs, --check, --uninstall) & hook latency < 150ms', () => {
+test('4. Idempotent installer (2x runs, preserves existing configs, --check, --uninstall) & hook latency < 100ms over a bare Node start', () => {
   const tmp = makeTempProject();
   try {
     // Seed pre-existing configs
@@ -290,21 +292,31 @@ test('4. Idempotent installer (2x runs, preserves existing configs, --check, --u
     // --check passes
     execFileSync(process.execPath, [installer, tmp, '--check'], { stdio: 'pipe' });
 
-    // Performance check: median of 3 runs for session-start.mjs and gate-reads.mjs < 150ms
+    // Performance check, as in test-memory: one warm-up, the median of 3 runs, minus a bare Node start measured the same way.
     const medianMs = (fn) => {
+      fn();
       const times = [fn(), fn(), fn()].map((r) => {
         assert.equal(r.status, 0);
         return r.durationMs;
       }).sort((a, b) => a - b);
       return times[1];
     };
-    const sMs = medianMs(() => runHookScript('.agents/hooks/session-start.mjs', { hook_event_name: 'SessionStart', session_id: 'perf' }, tmp));
-    assert.ok(sMs < 150, `session-start.mjs median took ${sMs.toFixed(1)}ms (>= 150ms)`);
+    const ownCostMs = (fn) => {
+      const total = medianMs(fn);
+      const bare = medianMs(() => {
+        const t0 = performance.now();
+        const res = spawnSync(process.execPath, ['-e', ''], { cwd: tmp, input: '', encoding: 'utf8' });
+        return { ...res, durationMs: performance.now() - t0 };
+      });
+      return total - bare;
+    };
+    const sMs = ownCostMs(() => runHookScript('.agents/hooks/session-start.mjs', { hook_event_name: 'SessionStart', session_id: 'perf' }, tmp));
+    assert.ok(sMs < 100, `session-start.mjs took ${sMs.toFixed(1)}ms over a bare Node start (budget < 100ms)`);
 
-    const gMs = medianMs(() =>
+    const gMs = ownCostMs(() =>
       runHookScript('.agents/hooks/gate-reads.mjs', { hook_event_name: 'PreToolUse', tool_name: 'Edit', session_id: 'perf', tool_input: { file_path: 'README.md' } }, tmp),
     );
-    assert.ok(gMs < 150, `gate-reads.mjs median took ${gMs.toFixed(1)}ms (>= 150ms)`);
+    assert.ok(gMs < 100, `gate-reads.mjs took ${gMs.toFixed(1)}ms over a bare Node start (budget < 100ms)`);
 
     // --uninstall removes only owned entries and preserves existing configs
     execFileSync(process.execPath, [installer, tmp, '--uninstall'], { stdio: 'pipe' });

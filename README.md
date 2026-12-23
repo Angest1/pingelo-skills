@@ -15,7 +15,7 @@ New here? Read the full walkthrough in [`docs/getting-started.md`](docs/getting-
 ## What It Does
 
 - **Proportional Workflow (Hybrid SDD + ODD)** — Every task enters through `adaptive-workflow`, routing read-only questions and small changes to lightweight inline flows while escalating schema, API, auth, payments, legal, or architectural work to Full SDD ([`docs/odd-hybrid.md`](docs/odd-hybrid.md)).
-- **91 Skills & 757 Checkable Controls** — **27 Universal Skills** (stack-agnostic engineering procedures), **53 Guardrail Skills** across 10 domain packs (with stable IDs, detection, and fix recipes), **10 third-party skills** and **1 generated package**, both pinned in [`skills-lock.json`](skills-lock.json).
+- **94 Skills & 757 Checkable Controls** — **30 Universal Skills** (stack-agnostic engineering procedures), **53 Guardrail Skills** across 10 domain packs (with stable IDs, detection, and fix recipes), **10 third-party skills** and **1 generated package**, both pinned in [`skills-lock.json`](skills-lock.json).
 - **Deterministic Compliance Hooks (`.agents/hooks/`)** — Zero-dependency Node.js (`>= 20`) hooks that turn advisory skills into blocking checks: a `Read-Before-Write` domain gate, **85 static audit rules** across 10 domains, and Git `pre-commit` enforcement.
 - **Persistent Project Memory** — A 3-layer anti-rot memory system owned by each repo (`.agents/memory/MEMORY.md`, typed `topics/*.md`, and gitignored `.agents/local/HANDOFF.md`) with pre-compaction flush (`pre-compact.mjs`) and 7 automated hygiene rules.
 - **Bidirectional Hub-and-Spoke Sync** — Keep multiple repositories updated from one hub with 3-way `pull` (never overwriting local customizations or project skills), `promote` generic improvements back with anti-leak checks, and track project-specific adaptations as living skills ([`docs/living-skills.md`](docs/living-skills.md)).
@@ -40,6 +40,27 @@ node ~/src/pingelo-skills/.agents/install.mjs ./my-project --check
 
 Options: `--packs=core,legal,security,ops,quality` (filter packs), `--agents=claude,gemini,cursor,git`, or `--uninstall` (removes only managed blocks and hooks).  
 Bash alternative (Git Bash / WSL / macOS / Linux): `bash ~/src/pingelo-skills/scripts/install.sh --target . --agents-md --mirror claude` (add `--remediation` for brownfield audits).
+
+**New app, game or video from zero** (skills, `references/` and hooks are active from the first turn):
+
+```bash
+mkdir my-project && cd my-project && git init
+node ~/src/pingelo-skills/.agents/install.mjs . --agents=all
+```
+
+Then start with `/reframe-app`, `/reframe-game` or `/video-prod` and the closest preset. The read gate asks for the one that owns the file, once per session, before a new product, gameplay or video file or an edit of 25 or more new or modified lines. Each file has one owner, checked in this order: video specs, compositions and render scripts go to [`video-prod`](.agents/skills/video-prod/SKILL.md), gameplay to [`reframe-game`](.agents/skills/reframe-game/SKILL.md), web, SaaS and backend code to [`reframe-app`](.agents/skills/reframe-app/SKILL.md). Smaller edits, tests, docs and other projects are not affected.
+
+Before the final render of a video (needs FFmpeg; exit 0 pass or warning, 1 fail, 2 wrong input, 3 FFmpeg missing):
+
+```bash
+node .agents/skills/video-prod/scripts/video-qa.mjs --input draft.mp4 --format 9:16 --out-sheet contact-sheet.png --target-lufs -14 --json
+```
+
+| Variable | Effect |
+|---|---|
+| `PINGELO_APP_REFRAME_MODE`, `PINGELO_GAME_REFRAME_MODE`, `PINGELO_VIDEO_PROD_MODE` | `block` (default), `warn` (inform only) or `off` |
+| `PINGELO_APP_REFRAME_MIN_LINES`, `PINGELO_GAME_REFRAME_MIN_LINES`, `PINGELO_VIDEO_PROD_MIN_LINES` | lines that make an edit large (default `25`) |
+| `PINGELO_SKIP_REFRAME_APP=1`, `PINGELO_SKIP_REFRAME_GAME=1`, `PINGELO_SKIP_VIDEO_PROD=1` | explicit bypass |
 
 ---
 
@@ -83,15 +104,15 @@ Cross-machine override: set `AGENTS_HUB_PATH` (hub path) or `AGENTS_REGISTRY_PAT
 
 ## Skills & Packs
 
-- **27 Universal Skills** — Stack-agnostic procedures from discovery and specs to debugging, testing, review, memory, and release.
-- **53 Guardrail Skills in 10 Packs** — `legal` (9), `security` (13 + 1 third-party), `ops` (6), `quality` (2), `growth` (5), `integrations` (5), `mobile` (1), `desktop` (3), `design` (6 + 9 third-party), and `games` (3). Full control list in [`docs/control-catalog.md`](docs/control-catalog.md).
+- **30 Universal Skills** — Stack-agnostic procedures from discovery and specs to debugging, testing, review, memory, and release.
+- **53 Guardrail Skills in 10 Packs** — `legal` (9), `security` (13 + 1 third-party), `ops` (6), `quality` (2), `growth` (5), `integrations` (5), `mobile` (1), `desktop` (3), `design` (6 + 9 third-party), and `games` (3 + the universal `reframe-game`). Full control list in [`docs/control-catalog.md`](docs/control-catalog.md).
 - **10 Third-Party Skills** — Vendored and hash-verified via [`skills-lock.json`](skills-lock.json) and credited in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
 - **1 Generated Package** — [`pingelo-mcp`](.agents/skills/pingelo-mcp/SKILL.md) (skill + guard hook), written by `scripts/vendor-pingelo-mcp.mjs` and pinned in the same lock. See [`docs/pingelo-mcp-integration.md`](docs/pingelo-mcp-integration.md).
 
 <details>
-<summary><strong>Browse all 27 Universal Skills & 12 Guardrail Routers</strong></summary>
+<summary><strong>Browse all 30 Universal Skills & 12 Guardrail Routers</strong></summary>
 
-### Universal Skills (27)
+### Universal Skills (30)
 
 | Skill | Read when you are about to... |
 |---|---|
@@ -123,6 +144,9 @@ Cross-machine override: set `AGENTS_HUB_PATH` (hub path) or `AGENTS_REGISTRY_PAT
 | [`skill-maintenance`](.agents/skills/skill-maintenance/SKILL.md) | keep repository skills and `AGENTS.md` in sync with code |
 | [`memory-protocol`](.agents/skills/memory-protocol/SKILL.md) | manage `.agents/memory/` topics, `HANDOFF.md`, and pre-compaction flushes |
 | [`response-protocol`](.agents/skills/response-protocol/SKILL.md) | shape final replies: result first, real evidence, no filler |
+| [`video-prod`](.agents/skills/video-prod/SKILL.md) | produce videos as code, audio first and headless, with format presets and deterministic QA |
+| [`reframe-app`](.agents/skills/reframe-app/SKILL.md) | turn vague web, SaaS or API requests into named techniques with budgets and contracts; product presets included |
+| [`reframe-game`](.agents/skills/reframe-game/SKILL.md) | turn vague game feel, combat, camera, audio or HUD requests into named techniques with starting numbers; genre presets included (pack `games`) |
 
 ### Guardrail Routers (Always in `AGENTS.md`)
 
@@ -155,7 +179,7 @@ pingelo-skills/
 │   ├── install.mjs            # Cross-platform installer (Claude, Gemini, Cursor, Git)
 │   ├── sync.mjs               # Hub-and-Spoke sync CLI (migrate, status, pull, promote)
 │   ├── hooks/                 # Blocking Read-Before-Write gate + 85 static rules + pre-compact
-│   ├── skills/                # 91 skills (27 universal, 53 guardrail, 10 third-party, 1 generated)
+│   ├── skills/                # 94 skills (30 universal, 53 guardrail, 10 third-party, 1 generated)
 │   └── test-*.mjs             # Automated node:test suites (hooks, memory, sync)
 ├── prompts/remediation/       # 57 one-shot audit & fix prompts for existing repos
 ├── scripts/                   # Bash installer, validate.sh, scan.sh, red-green.sh, skill-sync.sh, harvest.sh
@@ -193,6 +217,10 @@ node .agents/test-memory.mjs
 node .agents/test-sync.mjs
 node .agents/test-guards.mjs
 node .agents/test-pingelo-guard.mjs
+node .agents/test-reframe-game.mjs
+node .agents/test-reframe-app.mjs
+node .agents/test-video-prod.mjs
+node .agents/test-video-qa.mjs         # its two real-video tests need ffmpeg in PATH
 node .agents/hooks/audit-rules.mjs --coverage
 bash scripts/validate.sh
 ```

@@ -170,6 +170,13 @@ if grep -rnE '\$\$|\\(long)?(left|right)arrow|\\text\{' --include='*.md' --exclu
   fail "LaTeX notation found; use plain arrows and inline code"
 fi
 
+# 7. reframe-game, reframe-app and video-prod: size budget, anchors, presets and technique names
+if command -v node >/dev/null 2>&1; then
+  while IFS= read -r problem; do [ -z "$problem" ] || fail "$problem"; done < <(node scripts/check-reframe-skills.mjs 2>&1 | grep -vE '^(reframe-game|reframe-app|video-prod): OK')
+else
+  echo "skip: no node here, reframe-game, reframe-app and video-prod were NOT checked"
+fi
+
 if [ "$errors" -gt 0 ]; then
   echo "validate: $errors problem(s) across $skill_count universal and $guardrail_count guardrail skills"
   exit 1

@@ -7,7 +7,7 @@ The practical guide: what to install, in which order, what the agent does every 
 ```text
  library (this repo)                          your project
  -------------------                          -------------------------------------------
- 27 universal skills   --- install.sh --->    .agents/skills/<base skills>     (never edit in place)
+ 30 universal skills   --- install.sh --->    .agents/skills/<base skills>     (never edit in place)
  guardrail skills (45)                        .agents/audit/  scan.sh, skill-sync.sh, red-green.sh
  prompts, templates                           .agents/remediation/  (gitignored one-shot prompts)
  scanner and tools                            AGENTS.md  (routes the agent to the right skill)
@@ -29,7 +29,7 @@ Base skills say what must be true. Project skills record how this repository doe
 
 | Pack | Contains | Install |
 |---|---|---|
-| `core` | 27 universal procedure skills (adaptive workflow triage, discovery, brainstorming, grill-me, requirements, specification, architecture, planning, phase orchestration, implementation, testing, review, release, git, skill maintenance, memory protocol, shared-host containers...) | default |
+| `core` | 29 universal procedure skills (adaptive workflow triage, discovery, brainstorming, grill-me, requirements, specification, architecture, planning, phase orchestration, implementation, testing, review, release, git, skill maintenance, memory protocol, shared-host containers, `reframe-app`, `video-prod`...) | default |
 | `legal` | 9 skills: scoping router, age gate, third-party privacy, tracking consent, email, billing disclosure, IP and DMCA, privacy program, legal pages | default |
 | `security` | 13 skills + the third-party `security-audit`: secrets, rate limiting, input, auth, web hardening, tenant isolation, endpoints, storage, logging, cache and SSE, payments, supply chain, baseline router | default |
 | `ops` | 4 skills: container and VPS hardening (including origin lockdown behind a CDN), monitoring and incident response, destructive operations, compliance gate | default |
@@ -38,7 +38,7 @@ Base skills say what must be true. Project skills record how this repository doe
 | `integrations` | 5 skills: Meta platform, WhatsApp Embedded Signup, WhatsApp messaging, AI providers, chatbots | only if the project uses Meta, WhatsApp or LLM providers |
 | `mobile` | 1 skill: Android hardening | only for Android apps |
 | `desktop` | 3 skills: desktop app hardening router, local privilege and IPC, desktop release | only for desktop apps |
-| `games` | 3 skills: `web-game-dev` (Three.js) and `desktop-game-dev` (Rust and Bevy, Godot 4.8, Unreal Engine 5.x), with a shared headless Blender script, and `procedural-game-pipeline` (planning and assets made by code) | only for games; use `--skills` to install one of them |
+| `games` | 4 skills: `web-game-dev` (Three.js) and `desktop-game-dev` (Rust and Bevy, Godot 4.8, Unreal Engine 5.x), with a shared headless Blender script, and `procedural-game-pipeline` (planning and assets made by code), plus the universal `reframe-game` (game feel vocabulary, starting numbers and genre presets) | only for games; use `--skills` to install one of them |
 | `design` | 4 skills (router + `ui-ux-core`, `ui-motion-ergonomics`, `ui-anti-slop-audit`) plus 9 third-party design skills (`THIRD-PARTY-NOTICES.md`) | only for projects with a user interface |
 
 Install conditional packs only when the feature exists: the compliance profile (section 5) says which. `--packs all` installs everything.
@@ -198,7 +198,7 @@ The installer skips base skills modified locally and names it did not install; i
 | `.agents/audit/red-green.sh --cmd "<tests>" [--base REF] [--tests "glob"] [--keep "glob"] [--dry-run]` | proves fail-to-pass: tests fail without the production change and pass with it |
 | `.agents/audit/verify-phase.sh --base REF --worktree DIR --files LIST --test "<tests>" [--fmt ...] [--lint ...]` | checks a phase delivery in an isolated worktree: copy, formatting, lint, tests, fail-to-pass and edited migrations |
 | `python .agents/audit/mutate-batch.py mutations.json "<tests>"` | runs a phase's targeted mutations, base green before and after, each verdict with the name of the failing test |
-| `/grill-me`, `/planning`, `/security-audit`, `/pingelo-code-review` | Claude Code commands that install and `sync.mjs pull` write to `.claude/skills/`; each one opens the matching skill |
+| `/grill-me`, `/planning`, `/security-audit`, `/pingelo-code-review`, `/reframe-app`, `/reframe-game`, `/video-prod` | Claude Code commands that install and `sync.mjs pull` write to `.claude/skills/`; each one opens the matching skill |
 | `python .agents/audit/mutate-switch.py --worktree DIR --crate PATH --out DIR [--diff BASE] [--accepted FILE] [--resume] [file.rs ...]` | Rust: compiles every mutant once behind a switch and runs each one against the tests that reach it; exits 0 only when every mutant is killed or accepted with a written reason |
 | `.agents/audit/skill-sync.sh changed [--staged \| --base REF]`, `refs`, `lint [skill]`, `coverage` | keeps project skills in sync with code and with base controls |
 | `scripts/harvest.sh [--all] <project> ...` (library) | collects "Upstream candidates" from projects |

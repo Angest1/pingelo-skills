@@ -8,6 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { HOOK_PATH, SKILL_DIR, verifyPinned } from '../scripts/vendor-pingelo-mcp.mjs';
 import { listManagedFiles } from './sync/lockfile.mjs';
 
+// The installer also turns on the pingelo server of this machine when this is set: the suite must not depend on it.
+delete process.env.PINGELO_MCP_HOME;
+
 const HUB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const INSTALLER = path.join(HUB, '.agents', 'install.mjs');
 const GUARD = 'pingelo-mcp-guard.mjs';
@@ -113,5 +116,21 @@ test('5. The search barrier stays silent until the project itself uses pingelo',
     const res = search();
     assert.equal(res.status, 0);
     assert.match(res.stdout, /pingelo_map/);
+  });
+});
+
+test('6. With PINGELO_MCP_HOME set, only the first install turns the server on, and uninstall turns it off', () => {
+  withProject((dir) => {
+    const home = path.join(dir, 'fake-home');
+    const calls = path.join(dir, 'calls.txt');
+    fs.mkdirSync(path.join(home, 'scripts'), { recursive: true });
+    fs.writeFileSync(
+      path.join(home, 'scripts', 'pingelo.mjs'),
+      `import fs from 'node:fs';\nfs.appendFileSync(${JSON.stringify(calls)}, JSON.stringify(process.argv.slice(2)) + '\\n');\n`,
+    );
+    const env = { ...process.env, PINGELO_MCP_HOME: home, AGENTS_REGISTRY_PATH: path.join(dir, '.test-registry.json') };
+    for (const flags of [[], [], ['--uninstall']]) execFileSync(process.execPath, [INSTALLER, dir, ...flags], { stdio: 'pipe', env });
+    const seen = fs.readFileSync(calls, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    assert.deepEqual(seen, [['on', dir, '--config-only'], ['off', dir, '--config-only']]);
   });
 });

@@ -10,6 +10,8 @@ import { loadManifest, loadRuleCatalog } from './hooks/lib/harness.mjs';
 import { MEMORY_FIXTURES } from './hooks/lib/test-fixtures-memory.mjs';
 import { getAllStaticRuleIds } from './hooks/rules/index.mjs';
 
+// The installer also turns on the pingelo server of this machine when this is set: the suite must not depend on it.
+delete process.env.PINGELO_MCP_HOME;
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..');
 const INSTALLER = path.join(REPO_ROOT, '.agents', 'install.mjs');

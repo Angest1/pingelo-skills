@@ -45,6 +45,9 @@ Read only the matching skill **BEFORE** modifying code. Guardrail routers (`*`) 
 | `.agents/skills/growth-baseline/SKILL.md` | * touch GA4, GTM, AdSense, sitemaps, robots, canonicals, or Search Console |
 | `.agents/skills/design-baseline/SKILL.md` | * design, restyle, animate, critique, or audit any UI (router + conflict order) |
 | `.agents/skills/desktop-app-hardening/SKILL.md` | * touch desktop shells, native bridges, IPC/elevation, or installers |
+| `.agents/skills/reframe-app/SKILL.md` | turn vague web, SaaS or API requests (speed, clutter, resilience, data races) into named techniques with budgets; start a product, module or large refactor (`#presets` by product) |
+| `.agents/skills/reframe-game/SKILL.md` | turn vague game feel, combat, camera, audio or HUD requests into named techniques with numbers; start a game module or juice pass (`#presets` by genre) |
+| `.agents/skills/video-prod/SKILL.md` | create or automate videos as code: ads, Reels/Shorts, SaaS demos, explainers, game trailers, A/B variants (`#presets` by type, `video-qa.mjs` before the final render) |
 | `.agents/skills/web-game-dev/SKILL.md` | * touch Three.js/WebGL games or single-HTML 3D demos: lights, materials, shaders, fur, crowds, GLB, game loop |
 | `.agents/skills/desktop-game-dev/SKILL.md` | * create or change Rust/Bevy, Godot or Unreal games: camera, lights, materials, physics, GLB assets, hordes, disk cache, profiles |
 | `.agents/skills/procedural-game-pipeline/SKILL.md` | * plan a 3D game with all assets made by code: GDD, TDD, asset contract, roadmap, bpy characters, render review |
