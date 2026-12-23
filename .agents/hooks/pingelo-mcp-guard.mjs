@@ -14,7 +14,9 @@ import path from 'node:path';
 const DEFAULT_MODE = "warn";
 const DEFAULT_TTL_MIN = 30;
 const BLOCKED = "[BLOCKED: excluded by pingelo security policy]";
-const SENSITIVE_SOURCES = ["^\\.env(\\..+)?$","\\.env$","\\.(pem|key|p12|pfx|jks|keystore|kdbx)$","^id_(rsa|dsa|ecdsa|ed25519)","secret","credential","^service[-_]account.*\\.json$","firebase-adminsdk.*\\.json$","^\\.npmrc$","^\\.pypirc$","^[._]netrc$","^kubeconfig","^\\.(aws|ssh|gnupg|kube)$"];
+const SENSITIVE_SOURCES = ["^\\.env(\\..+)?$","\\.env$","\\.(pem|key|p12|pfx|jks|keystore|kdbx)$","^id_(rsa|dsa|ecdsa|ed25519)","^[._]*(secret|credential)s?(\\.|$)","^service[-_]account.*\\.json$","firebase-adminsdk.*\\.json$","^\\.npmrc$","^\\.pypirc$","^[._]netrc$","^kubeconfig","^\\.(aws|ssh|gnupg|kube)$"];
+const SENSITIVE_WORDS_SOURCE = "secret|credential";
+const CODE_FILE_SOURCE = "\\.([cm]?[jt]s|[jt]sx|pyi?|rs|go|java|kts?|c|h|cc|cpp|hpp|cs|php|rb|swift|vue|svelte|lua|dart|scala|sql)$";
 const ENV_TEMPLATE_SOURCE = "^\\.env\\.(example|sample|template)$";
 const SOURCE_EXTENSIONS = [".ts",".mts",".cts",".tsx",".js",".jsx",".mjs",".cjs",".py",".pyi",".rs",".go",".java",".kt",".c",".h",".cc",".cpp",".hpp",".cs",".php",".rb",".swift",".vue",".svelte",".lua"];
 
@@ -27,7 +29,9 @@ const WIDE_DIRS = new Set(['src', 'app', 'apps', 'packages', 'lib', 'libs', 'cra
 const NON_AST = new Set(['css', 'scss', 'sass', 'less', 'html', 'htm', 'md', 'mdx', 'markdown', 'json', 'jsonc', 'yaml', 'yml', 'toml', 'sql', 'svg', 'txt', 'xml', 'csv', 'lock', 'ini']);
 const SENSITIVE = SENSITIVE_SOURCES.map((s) => new RegExp(s));
 // "secret" and "credential" are also ordinary words: in a shell command they count only as file names.
-const NAMED_SENSITIVE = SENSITIVE_SOURCES.filter((s) => s !== 'secret' && s !== 'credential').map((s) => new RegExp(s));
+const NAMED_SENSITIVE = SENSITIVE.filter((re) => !re.source.includes('secret'));
+const SENSITIVE_WORDS = new RegExp(SENSITIVE_WORDS_SOURCE);
+const CODE_FILE = new RegExp(CODE_FILE_SOURCE);
 const ENV_TEMPLATE = new RegExp(ENV_TEMPLATE_SOURCE);
 const SOURCE = new Set(SOURCE_EXTENSIONS);
 
@@ -43,7 +47,9 @@ function segmentsOf(p) {
 }
 
 function isSensitive(p, rules = SENSITIVE) {
-  return segmentsOf(p).some((s) => !ENV_TEMPLATE.test(s) && rules.some((re) => re.test(s)));
+  const segments = segmentsOf(p);
+  const words = rules === SENSITIVE && !CODE_FILE.test(segments[segments.length - 1] || '');
+  return segments.some((s) => !ENV_TEMPLATE.test(s) && (rules.some((re) => re.test(s)) || (words && SENSITIVE_WORDS.test(s))));
 }
 
 function relativeTo(root, abs) {
