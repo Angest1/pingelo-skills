@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -195,6 +196,14 @@ function runCheck(targetDir, agents) {
   process.stdout.write(`Install check PASSED for ${targetDir}\n`);
 }
 
+/** Turns the pingelo MCP server on or off with its own command, when this machine has it. Never fails the install. */
+function switchPingelo(targetDir, action) {
+  const script = path.join(process.env.PINGELO_MCP_HOME || '', 'scripts', 'pingelo.mjs');
+  if (!process.env.PINGELO_MCP_HOME || !fs.existsSync(script)) return;
+  const res = spawnSync(process.execPath, [script, action, targetDir, '--config-only'], { encoding: 'utf8' });
+  if (res.status !== 0) process.stderr.write(`[WARN] pingelo ${action}: ${res.stdout || ''}${res.stderr || ''}`);
+}
+
 export function runInstall(argv = process.argv.slice(2)) {
   const opts = parseArgs(argv);
   if (!opts.target) {
@@ -225,6 +234,7 @@ export function runInstall(argv = process.argv.slice(2)) {
     if (opts.agents.includes('gemini')) configureGemini(targetDir, manifest, true);
     if (opts.agents.includes('cursor')) configureCursor(targetDir, manifest, true);
     if (opts.agents.includes('git')) configureGitPreCommit(targetDir, true);
+    switchPingelo(targetDir, 'off');
     process.stdout.write(`Uninstalled .agents/hooks/ integrations from ${targetDir}\n`);
     return;
   }
@@ -299,6 +309,8 @@ export function runInstall(argv = process.argv.slice(2)) {
   fs.writeFileSync(path.join(targetDir, '.agents', 'pingelo.lock'), lockLines.join('\n') + '\n', 'utf8');
 
   // 6. Create .agents/local/candidates/ and .agents/memory/ scaffold (never overwritten), generate skills-lock.json, and register project
+  // Only the first install turns pingelo on: a later one must respect a project where the user turned it off.
+  const firstInstall = !fs.existsSync(path.join(targetDir, '.agents', 'skills-lock.json'));
   ensureLocalWorkspace(targetDir);
   ensureMemoryScaffold(targetDir);
   const managedHashes = listManagedFiles(HUB_ROOT, { packs: opts.packs, packLookupRoot: HUB_ROOT });
@@ -313,6 +325,7 @@ export function runInstall(argv = process.argv.slice(2)) {
 
   // 7. Update .gitignore and agent configurations
   configureAgentBridges(targetDir, manifest, opts.agents);
+  if (firstInstall) switchPingelo(targetDir, 'on');
 
   process.stdout.write(
     `Installed pingelo-skills v${version} (${installedSkills.length} skills + .agents/hooks/) into ${targetDir} [agents: ${opts.agents.join(',')}]\n`,

@@ -9,6 +9,9 @@ import { fileURLToPath } from 'node:url';
 import { loadManifest } from './hooks/lib/harness.mjs';
 import { buildSessionMessage } from './hooks/session-start.mjs';
 
+// The assertions are in the default language, whatever this machine uses.
+delete process.env.PINGELO_LANG;
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..');
 
@@ -263,16 +266,16 @@ test('2. Full Hub-and-Spoke E2E lifecycle: migrate, pull, 3-way conflict, leak-g
     const sessionScript = path.join(legacyDir, '.agents', 'hooks', 'session-start.mjs');
     const hookRun = runNode(sessionScript, [], legacyDir, env, hookPayload);
     assert.equal(hookRun.status, 0, hookRun.stderr);
-    assert.match(hookRun.stdout, /\[skills-sync\] Skills desactualizadas/);
-    assert.match(hookRun.stdout, /\[skills-sync\] Detectadas 1 mejoras locales sin promover al Hub/);
+    assert.match(hookRun.stdout, /\[skills-sync\] Skills out of date/);
+    assert.match(hookRun.stdout, /\[skills-sync\] 1 local improvements not promoted to the Hub/);
 
     // Measure passive check execution time in-process (excluding Windows node.exe cold spawn)
     const legacyManifest = loadManifest(legacyDir);
     const t0 = performance.now();
     const msg = buildSessionMessage(legacyDir, legacyManifest);
     const checkMs = performance.now() - t0;
-    assert.match(msg, /\[skills-sync\] Skills desactualizadas/);
-    assert.match(msg, /\[skills-sync\] Detectadas 1 mejoras locales sin promover al Hub/);
+    assert.match(msg, /\[skills-sync\] Skills out of date/);
+    assert.match(msg, /\[skills-sync\] 1 local improvements not promoted to the Hub/);
     assert.ok(checkMs < 100, `buildSessionMessage passive check took ${checkMs.toFixed(1)}ms (>= 100ms)`);
   } finally {
     fs.rmSync(sandbox, { recursive: true, force: true });

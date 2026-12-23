@@ -5,6 +5,16 @@ All notable changes to `pingelo-skills` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.0] - 2026-12-23
+
+### Added
+- The first install in a project turns the `pingelo-mcp` server on for every client when `PINGELO_MCP_HOME` is set; `--uninstall` turns it off. Later installs respect a project where it was turned off.
+- `PINGELO_LANG=es` switches the hook messages to Spanish.
+
+### Changed
+- Hook messages (read gate, session start, pre-compact, handoff guard, machine budget) are in English by default. They were in Spanish.
+- `pingelo-mcp` 0.2.0: caller lists follow shared instances, typed fields, parameters, base classes and interfaces, and calls it cannot resolve are listed instead of dropped. The skill tells agents not to repeat those lists with `grep`.
+
 ## [1.9.1] - 2026-12-23
 
 ### Changed

@@ -106,9 +106,11 @@ Claude Code expands variables in `.mcp.json`, so the file can be committed witho
 }
 ```
 
-The same entry exists for Cursor in `.cursor/mcp.json` (`${env:PINGELO_MCP_HOME}`, `--root ${workspaceFolder}`) and for Gemini CLI in `.gemini/settings.json` (`$PINGELO_MCP_HOME`). For Antigravity, Roo Code and Codex, use the absolute path in the user-level configuration.
+The same entry exists for Cursor in `.cursor/mcp.json` (`${env:PINGELO_MCP_HOME}`, `--root ${workspaceFolder}`) and for Gemini CLI in `.gemini/settings.json` (`$PINGELO_MCP_HOME`). Antigravity (`.agents/mcp_config.json`) and Codex (`.codex/config.toml`, trusted folders only) need absolute paths, so those files are ignored through `.git/info/exclude`. For Roo Code, use its own project file.
 
-Neither the installer nor `pull` writes MCP configuration: these entries were added per project, and a machine without the variable or the checkout shows a failed server.
+`node scripts/pingelo.mjs on | off | status` in the `pingelo-mcp` repository writes, removes and checks all of them.
+
+The first `install.mjs` run in a project calls it with `on` when `PINGELO_MCP_HOME` is set, and `--uninstall` calls it with `off`. Later installs and `pull` leave the MCP configuration alone, so a project where it was turned off stays off. Claude Code asks once per project unless the user runs `node scripts/pingelo.mjs auto`, which approves the server and its three read-only tools in the user settings; agents must not run it on the user's behalf. A machine without the variable or the checkout shows a failed server.
 
 Without the server the skill falls back to `.pingelo-docs/`. Commit that folder only in projects that need the fallback, and regenerate it with `pingelo-mcp docs`.
 

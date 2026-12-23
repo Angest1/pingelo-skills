@@ -77,7 +77,7 @@ bash .agents/audit/skill-sync.sh changed
 scripts/harvest.sh ../project-a ../project-b
 ```
 
-Cross-machine override: set `AGENTS_HUB_PATH` (hub path) or `AGENTS_REGISTRY_PATH` (registry path).
+Cross-machine override: set `AGENTS_HUB_PATH` (hub path) or `AGENTS_REGISTRY_PATH` (registry path). Hook messages are in English; set `PINGELO_LANG=es` for Spanish.
 
 ---
 

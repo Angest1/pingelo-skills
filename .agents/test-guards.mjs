@@ -7,6 +7,9 @@ import { BACKUP_DIR_REL, HANDOFF_REL, KEEP_BACKUPS, backupHandoff, guardHandoffW
 import { defaultBudget, evaluateCommand } from './hooks/lib/machine-budget.mjs';
 import { CLAUDE_COMMANDS, writeClaudeCommands } from './sync/claude-commands.mjs';
 
+// The assertions are in the default language, whatever this machine uses.
+delete process.env.PINGELO_LANG;
+
 function tempProject() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pingelo-guards-'));
   fs.mkdirSync(path.join(dir, '.agents', 'local'), { recursive: true });
@@ -45,11 +48,14 @@ test('2. Handoff guard: a write that carries a secret is refused; placeholders a
     const secret = 'ADMIN_' + 'PASSWORD=' + 'Sup3rSecreta99';
     const write = (file, content) => ({ projectRoot: root, paths: [file], payload: { tool_input: { file_path: file, content } } });
     const reason = guardHandoffWrite(write(handoff, `# Handoff\n${secret}\n`));
-    assert.match(reason, /BLOQUEADO \[handoff sin secretos/);
-    assert.match(reason, /línea 2/);
+    assert.match(reason, /BLOCKED \[no secrets in the handoff/);
+    assert.match(reason, /line 2 /);
     assert.equal(guardHandoffWrite(write(handoff, '# Handoff\nADMIN_PASSWORD=<valor en .env>\n')), null);
     const edit = { projectRoot: root, paths: [handoff], payload: { tool_input: { file_path: handoff, old_string: 'a', new_string: `x ${secret}` } } };
-    assert.match(guardHandoffWrite(edit), /BLOQUEADO/);
+    assert.match(guardHandoffWrite(edit), /^BLOCKED/);
+    process.env.PINGELO_LANG = 'es';
+    assert.match(guardHandoffWrite(edit), /^BLOQUEADO .*línea 1 /, 'PINGELO_LANG=es answers in Spanish');
+    delete process.env.PINGELO_LANG;
     assert.equal(guardHandoffWrite(write(path.join(root, 'docs', 'nota.md'), secret)), null, 'only the handoff is guarded');
   } finally {
     fs.rmSync(root, { recursive: true, force: true });

@@ -58,11 +58,11 @@
     "pingelo-mcp": {
       "source": "pingelo-mcp",
       "sourceType": "generated",
-      "ref": "520caed787342cd3345b356631860d993e1dd9fb",
-      "generatorVersion": "0.1.1",
+      "ref": "8e72ef4c9db46a54d32459b8c98ea627620def6d",
+      "generatorVersion": "0.2.0",
       "license": "MIT",
       "pack": "core",
-      "contentHash": "0b40ee0d38d9b859b08166fbfe7c9f3af40a8b24bca5636d929d396741819af4",
+      "contentHash": "f8df83b079d9485d698e48a67837091c713883e4122019a7ae0c8811de64821d",
       "hookPath": ".agents/hooks/pingelo-mcp-guard.mjs",
       "hookHash": "4a23ae118a004c8146e61f44a57fe264be41d469d6462941460ef454070d9fdf"
     },

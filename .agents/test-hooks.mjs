@@ -341,7 +341,7 @@ test('5. Machine budget guard (OPS-06): heavy commands outside the budget ask, e
   try {
     fs.mkdirSync(path.join(tmp, '.agents', 'hooks', 'lib'), { recursive: true });
     fs.mkdirSync(path.join(tmp, '.agents', 'hooks', 'rules'), { recursive: true });
-    for (const f of ['heavy-command-guard.mjs', 'manifest.json', 'lib/harness.mjs', 'lib/machine-budget.mjs', 'lib/handoff-guard.mjs', 'lib/matcher.mjs', 'rules/memory.mjs']) {
+    for (const f of ['heavy-command-guard.mjs', 'manifest.json', 'lib/harness.mjs', 'lib/machine-budget.mjs', 'lib/handoff-guard.mjs', 'lib/lang.mjs', 'lib/matcher.mjs', 'rules/memory.mjs']) {
       fs.copyFileSync(path.join(REPO_ROOT, '.agents', 'hooks', f), path.join(tmp, '.agents', 'hooks', f));
     }
     const ev = (command) => ({ hook_event_name: 'PreToolUse', tool_name: 'Bash', session_id: 'mb', cwd: tmp, tool_input: { command } });
