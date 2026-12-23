@@ -5,6 +5,16 @@ All notable changes to `pingelo-skills` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.12.0] - 2026-12-23
+
+### Added
+- **`ui-ux-core`**: DSN-01.12 to DSN-01.19. Header transparent at the top, URL fields that accept a bare domain, own dropdowns, one focus ring, own scrollbar without layout shift, sidebars that fit, pinned scenes that survive the mobile browser bar, and live counters that stay in the result.
+- **`ui-motion-ergonomics`**: DSN-02.21 to DSN-02.23. Motion by default within a budget, one driver per element, and connectors that share geometry with the shape they point to.
+- **`ui-anti-slop-audit`**: DSN-03.22 to DSN-03.24. Finish pass on every section touched, no stand-in AI photos, and no hard cuts between sections.
+
+### Fixed
+- README stated 619 controls; the generated catalog has 771.
+
 ## [1.11.0] - 2026-12-23
 
 ### Added
