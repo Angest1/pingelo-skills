@@ -189,3 +189,43 @@ test('Static rules: bound SQL tags and awaits on the opening line pass, their un
   assert.deepEqual(hits(asserts, '    await setup();\n    expect(\n      run(),\n    ).rejects.toThrow();'), [4]);
   assert.deepEqual(hits(asserts, '    await setup();\n    expect(run())\n      .rejects.toThrow();'), [3]);
 });
+
+// Each provider ends a turn, runs the hook and, if it blocks, asks the model again. The model here never fixes anything.
+const PROVIDERS = {
+  'Claude Code': (n, cwd) => ({ hook_event_name: 'Stop', session_id: 'x', cwd, stop_hook_active: n > 0 }),
+  Codex: (n, cwd) => ({ hook_event_name: 'Stop', session_id: 'x', turn_id: 't', cwd, stop_hook_active: n > 0 }),
+  'Gemini CLI': (n, cwd) => ({ hook_event_name: 'AfterAgent', session_id: 'x', cwd, stop_hook_active: n > 0 }),
+  Antigravity: (n, cwd) => ({ hookEventName: 'Stop', conversationId: 'x', workspacePaths: [cwd], executionNum: n, continuationActive: n > 0 }),
+  'Cursor, hooks imported from .claude': (n, cwd) => ({ hook_event_name: 'stop', conversation_id: 'x', workspace_roots: [cwd], status: 'completed', loop_count: n }),
+  'unknown, with a session and no loop flag': (n, cwd) => ({ hook_event_name: 'Stop', session_id: 'x', cwd }),
+  'unknown, with neither': (n, cwd) => ({ hook_event_name: 'Stop', cwd }),
+};
+
+test('Stop audit: no provider gets into a loop, with or without a writable state', async (t) => {
+  for (const [name, event] of Object.entries(PROVIDERS)) {
+    for (const stateWorks of [true, false]) {
+      await t.test(`${name}, ${stateWorks ? 'state' : 'no state'}`, () => {
+        const root = tempProject();
+        try {
+          fs.cpSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'hooks'), path.join(root, '.agents', 'hooks'), { recursive: true });
+          fs.writeFileSync(path.join(root, '.gitignore'), '.agents/\n.env\n');
+          execFileSync('git', ['init', '-q'], { cwd: root });
+          fs.writeFileSync(path.join(root, 'app.js'), 'debugger;\n');
+          if (!stateWorks) fs.writeFileSync(path.join(root, '.agents', '.state'), 'a file where the folder should be');
+          const endTurn = () => {
+            for (let n = 0; n < 4; n += 1) {
+              const res = spawnSync(process.execPath, [path.join(root, '.agents/hooks/audit-rules.mjs'), '--changed', '--hook'], { cwd: root, encoding: 'utf8', input: JSON.stringify(event(n, root)) });
+              if (res.status === 0) return n;
+              assert.equal(res.status, 2, res.stderr);
+            }
+            return Infinity;
+          };
+          assert.equal(endTurn(), stateWorks ? 1 : 0, 'extra model calls in the first turn');
+          assert.equal(endTurn(), 0, 'extra model calls in the next turn');
+        } finally {
+          fs.rmSync(root, { recursive: true, force: true });
+        }
+      });
+    }
+  }
+});
