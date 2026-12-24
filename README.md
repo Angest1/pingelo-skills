@@ -232,6 +232,7 @@ node .agents/test-detect-profile.mjs
 node .agents/test-command-security.mjs
 node .agents/test-autonomous-run.mjs
 node .agents/test-pingelo-exec.mjs
+node .agents/test-friction-fixes.mjs
 node scripts/eval-runner.mjs
 node .agents/hooks/audit-rules.mjs --coverage
 node .agents/hooks/audit-rules.mjs --check-skills
