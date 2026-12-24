@@ -1,6 +1,6 @@
 # Remediation 48: Floating Social & Contact Hub
 
-Controls: DSN-05.1 to DSN-05.15 | Skill: `.agents/skills/social-hub/SKILL.md` (read it first if present; otherwise follow this prompt)
+Controls: DSN-05.1 to DSN-05.16 | Skill: `.agents/skills/social-hub/SKILL.md` (read it first if present; otherwise follow this prompt)
 
 Goal: replace floating chat bubbles, vendor chat widgets and scattered social links with the standard hub: plain links in a fixed bottom-right dock, configured server-side, accessible names, 44 px targets, contrast-safe brand colors, no third-party scripts, never covering content, banners or menus.
 
@@ -27,4 +27,4 @@ Adopt the skill's markup and styles, move channel values to configuration with v
 
 ## Done when
 
-Every `DSN-05.1` to `DSN-05.15` control is verified with code or rendered evidence.
+Every `DSN-05.1` to `DSN-05.16` control is verified with code or rendered evidence.

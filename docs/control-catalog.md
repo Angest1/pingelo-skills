@@ -476,6 +476,7 @@ Severity: C critical (blocks release), H high, M medium, L low.
 | TST-02.18 | When the source of truth is a spreadsheet whose formula cells carry no cached values, expected values come from an independent reproduction of the sheet (a script that does not share code with production) and are frozen as literals in the test, with the script kept beside the test data | H | `test-evidence` |
 | TST-02.19 | Detectors the product ships (scanner rules, linters, classifiers, keyword lists) are run against the product's own pages and against the benign wording common in their domain (for example consent text such as "I accept the processing of my data" for a health-data rule) before release. A false positive found this way is fixed with a new rule code that deprecates the old one, documented first, never by editing the published rule in place | H | `test-evidence` |
 | TST-02.20 | Visual review uses sample data that fills tables, long names, large amounts and every state; an empty database hides layout defects | M | `test-evidence` |
+| TST-02.21 | Smoothness is measured per section, not as one average: frames per second, 95th percentile and the worst single pause, with the machine idle (no build running). It is measured with an empty browser profile (first visit) and again with the same profile (return visit), and the report gives both and says whether a real phone was used | M | `test-evidence` |
 
 ## Integrations (Meta, WhatsApp, AI providers) pack
 
@@ -650,6 +651,7 @@ Severity: C critical (blocks release), H high, M medium, L low.
 | DSN-01.25 | Landing rhythm: `96-120px` between sections on desktop and `56-64px` on mobile, from one variable; a decorative band never adds empty height on top of it | M | `ui-ux-core` |
 | DSN-01.26 | A featured card, with its heading and controls, fits in one screen at `1366x650` under the header | M | `ui-ux-core` |
 | DSN-01.27 | Admin views use the available width: figures share one row when they fit, forms and results sit side by side, and every view uses the same cards and tabs | M | `ui-ux-core` |
+| DSN-01.28 | Real proof near the first action: the first screen shows real published work or clients (logos linked to the portfolio), read from the same source as the portfolio, never invented and never covered by floating buttons. Logos of different shapes keep their proportion and stay legible in both themes, on a light plate if needed | M | `ui-ux-core` |
 | DSN-02.1 | Stagger list rows: stagger list/row entrances by `30-40ms` per index, capping stagger at the first `~8` items so lists never feel slow | M | `ui-motion-ergonomics` |
 | DSN-02.2 | Dropdowns in 250ms: open dropdown menus and selects crisply around `250ms` with a firm `ease-out` curve | M | `ui-motion-ergonomics` |
 | DSN-02.3 | Make exits shorter: exit animations must always be faster than entrances (`~0.6x-0.7x` of the entrance duration) | M | `ui-motion-ergonomics` |
@@ -675,7 +677,10 @@ Severity: C critical (blocks release), H high, M medium, L low.
 | DSN-02.23 | Connected parts share geometry: guides, connectors and labels derive from the same variables as the shape they point to, meet the center of its edge, and sit behind it; orbits and decorative lines never cross icons or text | M | `ui-motion-ergonomics` |
 | DSN-02.24 | Anchor links move too: a near target scrolls smoothly; a far one, or one across a pinned scene, uses a short crossfade (`300-400ms`) instead of a jump or a long ride. Focus goes to the target, the back button behaves the same, and reduced motion jumps directly | H | `ui-motion-ergonomics` |
 | DSN-02.25 | With a pinned scene at the top, the header stays transparent until the scene ends and gains its surface on the first normal section | M | `ui-motion-ergonomics` |
-| DSN-02.26 | Live backgrounds (canvas, WebGL, video) never cost the first load: a CSS version with the same composition paints first; the drawing starts after `load`, compiles without blocking, and fades in. It runs at `30fps` at rest, pauses off screen and in hidden tabs, lowers its resolution when frames drop, and stays still with reduced motion or data saving | H | `ui-motion-ergonomics` |
+| DSN-02.26 | Live backgrounds (canvas, WebGL, video) never cost the first load: a CSS version with the same composition paints first; the drawing starts after `load`, compiles without blocking, and fades in. It targets `60fps` (on faster screens, every other frame is enough), pauses off screen and in hidden tabs, lowers its resolution when frames drop, and stays still with reduced motion or data saving | H | `ui-motion-ergonomics` |
+| DSN-02.27 | Scroll drives only scenes that tell a story step by step. A demo or decorative effect (a scan beam, a glow, waves) runs as a loop while visible, with a rest between turns, and pauses off screen | M | `ui-motion-ergonomics` |
+| DSN-02.28 | Large line art that never stops moving is drawn by the GPU (one WebGL fragment shader), not with animated SVG strokes under a mask or a 2D canvas: both can freeze the page on arrival. A still SVG with the same curves stays for reduced motion, no WebGL and no JavaScript | M | `ui-motion-ergonomics` |
+| DSN-02.29 | Each theme or scene has its own small shader program. The first screen compiles only what it shows; costly extras arrive later with a fade, and the other theme compiles when the pointer or focus reaches the theme control | M | `ui-motion-ergonomics` |
 | DSN-03.1 | No excessive decorative tags & pills filling cards and headings | H | `ui-anti-slop-audit` |
 | DSN-03.2 | No excessive italics in headlines or isolated words for faux style | M | `ui-anti-slop-audit` |
 | DSN-03.3 | No Instrument Serif (or cliché editorial serif headings pasted by default on SaaS) | M | `ui-anti-slop-audit` |
@@ -717,6 +722,7 @@ Severity: C critical (blocks release), H high, M medium, L low.
 | DSN-04.14 | `prefers-reduced-motion: reduce` removes the slide, scale and stagger (instant state change or a short fade) | H | `mobile-nav-menu` |
 | DSN-04.15 | Without JavaScript every link stays reachable: the toggle stays `hidden` and the panel renders as a static list; the script reveals the toggle and enables the collapsed mode | H | `mobile-nav-menu` |
 | DSN-04.16 | No framework or third-party library is required; the module has no inline `<script>` or `style=""` attributes so it runs under a strict CSP (`script-src 'self'`, `style-src 'self'`) | M | `mobile-nav-menu` |
+| DSN-04.17 | On mobile, site settings (theme, language) live inside the menu as a labeled group, not as extra icons in the header. The theme group is a row of buttons (light, dark, system) with `aria-pressed`, drives the same state as the desktop control, and is hidden without JavaScript | M | `mobile-nav-menu` |
 | DSN-05.1 | The hub is an `<aside>` (or `<nav>`) with an `aria-label` such as "Canales de contacto y redes sociales", containing one plain `<a>` per channel | M | `social-hub` |
 | DSN-05.2 | Every item has an accessible name with the channel and action ("Escríbenos por WhatsApp", "Instagram de <brand>"); external links that open a new tab say so in that name and use `rel="noopener noreferrer"` | H | `social-hub` |
 | DSN-05.3 | Each item is at least 44x44 px, with at least 8 px between items | H | `social-hub` |
@@ -732,6 +738,7 @@ Severity: C critical (blocks release), H high, M medium, L low.
 | DSN-05.13 | Visible focus ring that contrasts with both the item color and the page behind it | H | `social-hub` |
 | DSN-05.14 | A prefilled chat message contains no personal data and no tracking parameters (only fixed copy or a public reference code) | H | `social-hub` |
 | DSN-05.15 | The hub is shown only on public pages: not on admin panels, login, checkout steps where it would compete with the primary action, or print (`@media print { display: none }`) | L | `social-hub` |
+| DSN-05.16 | The hub never flickers while scrolling: if it hides over content, it hides in one continuous stretch of the page, with a short fade, and comes back once. A full scroll changes its state twice at most, at every width | M | `social-hub` |
 
 ## Games (Three.js, Bevy) pack
 

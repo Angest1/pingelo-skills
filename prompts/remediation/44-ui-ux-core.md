@@ -1,6 +1,6 @@
 # Remediation 44: UI/UX Core Technical Foundations
 
-Controls: DSN-01.1 to DSN-01.27 | Skill: `.agents/skills/ui-ux-core/SKILL.md` (read it first if present; otherwise follow this prompt)
+Controls: DSN-01.1 to DSN-01.28 | Skill: `.agents/skills/ui-ux-core/SKILL.md` (read it first if present; otherwise follow this prompt)
 
 Goal: ensure every form, interactive target, theme loader, image, anchor heading, validation flow, toast, and metadata block satisfies the mandatory UI/UX core controls.
 
@@ -28,4 +28,4 @@ Apply minimal targeted fixes for every failing control without altering unrelate
 
 ## Done when
 
-Every `DSN-01.1` to `DSN-01.27` control passes with rendered or code evidence.
+Every `DSN-01.1` to `DSN-01.28` control passes with rendered or code evidence.

@@ -1,6 +1,6 @@
 # Remediation 45: UI Motion, Interaction & Ergonomics
 
-Controls: DSN-02.1 to DSN-02.26 | Skill: `.agents/skills/ui-motion-ergonomics/SKILL.md` (read it first if present; otherwise follow this prompt)
+Controls: DSN-02.1 to DSN-02.29 | Skill: `.agents/skills/ui-motion-ergonomics/SKILL.md` (read it first if present; otherwise follow this prompt)
 
 Goal: enforce responsive, physically grounded, compositor-only motion with `prefers-reduced-motion` support, proper popover/dropdown timing, and Fitts/Hick/Doherty ergonomics.
 
@@ -27,4 +27,4 @@ Replace layout-thrashing animations with `transform`/`opacity`, add `prefers-red
 
 ## Done when
 
-Every `DSN-02.1` to `DSN-02.26` control is verified with code or rendered evidence.
+Every `DSN-02.1` to `DSN-02.29` control is verified with code or rendered evidence.

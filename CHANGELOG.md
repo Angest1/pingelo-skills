@@ -5,6 +5,18 @@ All notable changes to `pingelo-skills` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.0] - 2026-12-23
+
+### Added
+- **`ui-motion-ergonomics`**: DSN-02.27 to DSN-02.29. Loops for demo effects instead of scroll, moving line art drawn by the GPU, and one shader program per theme.
+- **`ui-ux-core`**: DSN-01.28. Real published work near the first action.
+- **`mobile-nav-menu`**: DSN-04.17. Theme and language inside the mobile menu.
+- **`social-hub`**: DSN-05.16. A hub that never flickers while scrolling.
+- **`test-evidence`**: TST-02.21. Smoothness measured per section, on a first and a return visit.
+
+### Changed
+- DSN-02.26 asks live backgrounds for `60fps` instead of `30fps` at rest.
+
 ## [1.13.0] - 2026-12-23
 
 ### Added
