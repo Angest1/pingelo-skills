@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.16.1] - 2026-12-24
+
+### Fixed
+- **Zero-friction `Read-Before-Write` (`gate-reads.mjs`, `manifest.json`, `matcher.mjs`, `state.mjs`)**:
+  - Added `readGatePatterns` so static rules (`audit-rules.mjs`, 85/85) keep 100% coverage over all source files while `Read-Before-Write` only requires the compact domain router (`hardening-baseline`, `compliance-scoping`, `test-integrity`) on matching security/privacy/test paths instead of forcing 10 full skills on every plain `.ts` file.
+  - Scoped `integrations` `readGatePatterns` to AI/provider/Meta paths (excluding generic `*webhook*`) and narrowed its `requiredReads` to `ai-providers`.
+  - Added concise CSV/spreadsheet formula neutralization (`=`, `+`, `-`, `@`, `\t`, `\r`) reminder to `hardening-baseline` Endpoint Checklist item #4 so reading the compact router preserves CSV formula-injection defense without forcing `input-hardening` on every edit.
+  - Ignored writes outside `projectRoot` (such as agent temp scratchpad files).
+  - Added 4-hour SHA-256-verified workspace read sharing (`.agents/.state/workspace-reads.json`) so sibling subagents do not re-read unchanged skills 5+ times.
+- **`scripts/pingelo-exec.mjs`**: Fixed Windows `.cmd`/`.bat` spawning when Node/npm lives under paths with spaces (e.g. `C:\Program Files\nodejs\npm.cmd`) by invoking `cmd.exe /d /s /c` with `windowsVerbatimArguments: true`, eliminating `"C:\Program"` command splits and Node `[DEP0190]` deprecation warnings.
+- **`machine-budget.mjs` (`heavy-command-guard.mjs`)**: Stripped heredoc bodies and quoted strings before evaluating heavy command patterns so writing Markdown reports or shell scripts mentioning `docker build` / `vitest` never triggers false RAM `ask` pauses.
+- **Vendored `pingelo-mcp` `0.3.1`**: Added 15-minute `warn` cooldown (preventing repeated `additionalContext` spam), allowed `.env.*.example` / `*.env.example` templates, and eliminated heredoc/metadata (`git check-ignore`, `docker inspect`, `cat > file <<'E'`) secret false positives.
+
+## [1.16.0] - 2026-12-24
+
+### Added
+- **Autonomous Verified Runner (`scripts/pingelo-run.mjs`)**: Headless deterministic loop over `plan.json` with isolated `git worktree` (`feat/<slug>`), idempotent resume, agnostic adapters (`agy`, `claude`, `codex`, `custom`, `mock`), cold-context Critic gate, secret scan before commit, and circuit breaker.
+- **`code-critic` skill (`.agents/skills/code-critic/SKILL.md`)**: Adversarial cold-context auditor emitting strict JSON pass/fail verdicts against Spec, ADRs, `git diff`, and `pingelo_impact`.
+- **Runtime Verifier (`scripts/runtime-verify.mjs`)**: Lightweight Playwright headless check for `pageerror`, `console.error`, local HTTP `>= 400`, and compact a11y snapshots (`<= 3,000` chars/route), with clean degradation when Playwright is absent.
+- **Execution Security & Plan Stop Guards**: Dedicated `.agents/hooks/command-security-guard.mjs` (destructive commands always blocked + `allowedDependencies` guard) and `.agents/hooks/pingelo-stop-guard.mjs` (factory-only plan continuation with max-attempt and unchanged-diff circuit breakers), wired across Claude, Gemini, and Cursor.
+- **Auto-Profile Detector (`.agents/hooks/lib/detect-profile.mjs`)**: Deterministic `lite` / `standard` / `factory` profile detection with manifest-fingerprint caching and `.pingelo-cache/repo-profile.json` contract shared with `pingelo-mcp` 0.3.0.
+- **Smart Terminal Wrapper (`scripts/pingelo-exec.mjs` + `scripts/lib/exec-trimmer.mjs`)**: Strips ANSI/CR noise, redacts secrets, saves `.pingelo-cache/logs/*.raw.log` (24h TTL), extracts targeted errors for Docker/BuildKit, JS/TS, Python, and Rust, and integrates into `pingelo-run.mjs`.
+- **Docker Dev-Loop Reference (`.agents/skills/reframe-app/references/docker-dev-loop.md`)**, templates (`templates/plan.example.json`, `templates/adr-template.md`), local telemetry (`scripts/lib/metrics.mjs`, `scripts/metrics-summary.mjs`), and 5 offline golden micro-evals (`scripts/eval-runner.mjs`, `evals/cases/`).
+
+### Changed
+- Vendored **`pingelo-mcp` 0.3.0** (with profile-aware `pingelo-mcp-guard.mjs` and 15-minute anti-loop circuit breaker).
+- `install.mjs` and `sync.mjs` now persist `"profile": "auto"` + `"detected"` in `.agents/skills-lock.json` and distribute runtime scripts to `.agents/scripts/`.
+- `reframe-core.mjs` unlocks a craft domain when reading any file under `<skill>/references/`, and `gate-reads.mjs` disables craft skill gates in `lite` profile.
+
 ## [1.15.0] - 2026-12-24
 
 ### Added

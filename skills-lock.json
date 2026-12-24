@@ -58,13 +58,13 @@
     "pingelo-mcp": {
       "source": "pingelo-mcp",
       "sourceType": "generated",
-      "ref": "8e72ef4c9db46a54d32459b8c98ea627620def6d",
-      "generatorVersion": "0.2.0",
+      "ref": "b1ded8d93b8a2ed6e677b9f35985423238d4b7fb",
+      "generatorVersion": "0.3.1",
       "license": "MIT",
       "pack": "core",
       "contentHash": "f8df83b079d9485d698e48a67837091c713883e4122019a7ae0c8811de64821d",
       "hookPath": ".agents/hooks/pingelo-mcp-guard.mjs",
-      "hookHash": "4a23ae118a004c8146e61f44a57fe264be41d469d6462941460ef454070d9fdf"
+      "hookHash": "24343ac3e98f4598711530761a09defadeda1249f4739833fcfae2c8fa84f916"
     },
     "review-animations": {
       "source": "emilkowalski/skills",

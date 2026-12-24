@@ -7,7 +7,7 @@ The practical guide: what to install, in which order, what the agent does every 
 ```text
  library (this repo)                          your project
  -------------------                          -------------------------------------------
- 30 universal skills   --- install.sh --->    .agents/skills/<base skills>     (never edit in place)
+ 31 universal skills   --- install.sh --->    .agents/skills/<base skills>     (never edit in place)
  guardrail skills (45)                        .agents/audit/  scan.sh, skill-sync.sh, red-green.sh
  prompts, templates                           .agents/remediation/  (gitignored one-shot prompts)
  scanner and tools                            AGENTS.md  (routes the agent to the right skill)

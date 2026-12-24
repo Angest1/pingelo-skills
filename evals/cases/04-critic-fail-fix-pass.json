@@ -1,0 +1,9 @@
+{
+  "id": "04-critic-fail-fix-pass",
+  "description": "Cold Critic returns FAIL on first pass, Generator fixes the defect, verification re-runs, and Critic returns PASS.",
+  "type": "autonomous-run",
+  "scenario": "critic-fail-then-pass",
+  "criticMode": "each",
+  "expectedStatus": "completed",
+  "expectedCompletedCount": 1
+}

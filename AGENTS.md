@@ -24,6 +24,7 @@ Read only the matching skill **BEFORE** modifying code. Guardrail routers (`*`) 
 | `.agents/skills/test-integrity/SKILL.md` | * write/change/skip/report tests, mocks, coverage, CI test steps (`test-evidence`) |
 | `.agents/skills/meta-platform/SKILL.md` | * touch Meta Graph API, Pixel, WhatsApp Embedded Signup or messaging |
 | `.agents/skills/ai-providers/SKILL.md` | * add/change LLM providers, API keys, model calls, or chatbots (`ai-chatbots`) |
+| `.agents/skills/code-critic/SKILL.md` | run a cold-context adversarial Critic gate on a diff against Spec, ADRs, and `pingelo_impact` |
 | `.agents/skills/code-review/SKILL.md` | review diffs, blast radius, code smells, and architectural compliance |
 | `.agents/skills/security-review/SKILL.md` | audit auth, trust boundaries, inputs, and secrets |
 | `.agents/skills/dependency-audit/SKILL.md` | add/update packages, check supply-chain risk, licenses, advisories |

@@ -1,0 +1,56 @@
+{
+  "slug": "example-feature",
+  "specPath": "docs/specs/example-feature.md",
+  "adrPaths": [
+    "docs/adr/0001-architecture.md"
+  ],
+  "allowedDependencies": [
+    "zod"
+  ],
+  "generatorAdapter": "agy",
+  "criticAdapter": "claude",
+  "criticMode": "critical",
+  "maxRetriesPerPhase": 2,
+  "maxCriticFixPasses": 1,
+  "phases": [
+    {
+      "id": "phase-1-core",
+      "title": "Core contracts and domain invariants",
+      "status": "pending",
+      "critical": true,
+      "goal": "Implement domain types, validation schema, and unit tests for the core contract.",
+      "expectedPaths": [
+        "src/core/contract.ts",
+        "tests/contract.test.ts"
+      ],
+      "verifyCommands": [
+        "pnpm typecheck",
+        "pnpm test"
+      ],
+      "runtimeCheck": null
+    },
+    {
+      "id": "phase-2-ui",
+      "title": "UI view and runtime verification",
+      "status": "pending",
+      "critical": false,
+      "goal": "Wire the UI view with loading, empty, error, and success states.",
+      "expectedPaths": [
+        "src/app/dashboard/page.tsx"
+      ],
+      "verifyCommands": [
+        "pnpm typecheck",
+        "pnpm build"
+      ],
+      "runtimeCheck": {
+        "url": "http://127.0.0.1:3000",
+        "routes": [
+          "/",
+          "/dashboard"
+        ],
+        "startCmd": "pnpm dev",
+        "timeoutMs": 20000
+      }
+    }
+  ]
+}

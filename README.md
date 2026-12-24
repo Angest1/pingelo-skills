@@ -15,7 +15,7 @@ New here? Read the full walkthrough in [`docs/getting-started.md`](docs/getting-
 ## What It Does
 
 - **Proportional Workflow (Hybrid SDD + ODD)** — Every task enters through `adaptive-workflow`, routing read-only questions and small changes to lightweight inline flows while escalating schema, API, auth, payments, legal, or architectural work to Full SDD ([`docs/odd-hybrid.md`](docs/odd-hybrid.md)).
-- **94 Skills & 757 Checkable Controls** — **30 Universal Skills** (stack-agnostic engineering procedures), **53 Guardrail Skills** across 10 domain packs (with stable IDs, detection, and fix recipes), **10 third-party skills** and **1 generated package**, both pinned in [`skills-lock.json`](skills-lock.json).
+- **95 Skills & 757 Checkable Controls** — **31 Universal Skills** (stack-agnostic engineering procedures), **53 Guardrail Skills** across 10 domain packs (with stable IDs, detection, and fix recipes), **10 third-party skills** and **1 generated package**, both pinned in [`skills-lock.json`](skills-lock.json).
 - **Deterministic Compliance Hooks (`.agents/hooks/`)** — Zero-dependency Node.js (`>= 20`) hooks that turn advisory skills into blocking checks: a `Read-Before-Write` domain gate, **85 static audit rules** across 10 domains, and Git `pre-commit` enforcement.
 - **Persistent Project Memory** — A 3-layer anti-rot memory system owned by each repo (`.agents/memory/MEMORY.md`, typed `topics/*.md`, and gitignored `.agents/local/HANDOFF.md`) with pre-compaction flush (`pre-compact.mjs`) and 7 automated hygiene rules.
 - **Bidirectional Hub-and-Spoke Sync** — Keep multiple repositories updated from one hub with 3-way `pull` (never overwriting local customizations or project skills), `promote` generic improvements back with anti-leak checks, and track project-specific adaptations as living skills ([`docs/living-skills.md`](docs/living-skills.md)).
@@ -93,6 +93,12 @@ node .agents/hooks/audit-rules.mjs --changed
 node .agents/hooks/audit-rules.mjs --all --strict
 node .agents/hooks/audit-rules.mjs --coverage
 
+# Autonomous execution, smart terminal wrapper, telemetry & micro-evals
+node scripts/pingelo-run.mjs --plan templates/plan.example.json --dry-run
+node scripts/pingelo-exec.mjs -- pnpm test
+node scripts/metrics-summary.mjs
+node scripts/eval-runner.mjs
+
 # Living project skills & upstream harvesting
 bash .agents/audit/skill-sync.sh changed
 scripts/harvest.sh ../project-a ../project-b
@@ -104,15 +110,15 @@ Cross-machine override: set `AGENTS_HUB_PATH` (hub path) or `AGENTS_REGISTRY_PAT
 
 ## Skills & Packs
 
-- **30 Universal Skills** — Stack-agnostic procedures from discovery and specs to debugging, testing, review, memory, and release.
+- **31 Universal Skills** — Stack-agnostic procedures from discovery and specs to debugging, testing, review, memory, and release.
 - **53 Guardrail Skills in 10 Packs** — `legal` (9), `security` (13 + 1 third-party), `ops` (6), `quality` (2), `growth` (5), `integrations` (5), `mobile` (1), `desktop` (3), `design` (6 + 9 third-party), and `games` (3 + the universal `reframe-game`). Full control list in [`docs/control-catalog.md`](docs/control-catalog.md).
 - **10 Third-Party Skills** — Vendored and hash-verified via [`skills-lock.json`](skills-lock.json) and credited in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
 - **1 Generated Package** — [`pingelo-mcp`](.agents/skills/pingelo-mcp/SKILL.md) (skill + guard hook), written by `scripts/vendor-pingelo-mcp.mjs` and pinned in the same lock. See [`docs/pingelo-mcp-integration.md`](docs/pingelo-mcp-integration.md).
 
 <details>
-<summary><strong>Browse all 30 Universal Skills & 12 Guardrail Routers</strong></summary>
+<summary><strong>Browse all 31 Universal Skills & 12 Guardrail Routers</strong></summary>
 
-### Universal Skills (30)
+### Universal Skills (31)
 
 | Skill | Read when you are about to... |
 |---|---|
@@ -129,6 +135,7 @@ Cross-machine override: set `AGENTS_HUB_PATH` (hub path) or `AGENTS_REGISTRY_PAT
 | [`implementation`](.agents/skills/implementation/SKILL.md) | write clean, modular code with minimal diffs and test-first steps |
 | [`debugging`](.agents/skills/debugging/SKILL.md) | diagnose bugs, crashes, or failing tests via root-cause analysis |
 | [`testing`](.agents/skills/testing/SKILL.md) | design and implement unit, integration, E2E, or contract tests |
+| [`code-critic`](.agents/skills/code-critic/SKILL.md) | run a cold-context adversarial Critic gate on a diff against Spec, ADRs, and `pingelo_impact` |
 | [`code-review`](.agents/skills/code-review/SKILL.md) | review diffs, blast radius, code smells, and architectural compliance |
 | [`security-review`](.agents/skills/security-review/SKILL.md) | audit trust boundaries, auth, inputs, and secrets |
 | [`dependency-audit`](.agents/skills/dependency-audit/SKILL.md) | evaluate new libraries, supply-chain risk, licenses, and advisories |
@@ -179,7 +186,7 @@ pingelo-skills/
 │   ├── install.mjs            # Cross-platform installer (Claude, Gemini, Cursor, Git)
 │   ├── sync.mjs               # Hub-and-Spoke sync CLI (migrate, status, pull, promote)
 │   ├── hooks/                 # Blocking Read-Before-Write gate + 85 static rules + pre-compact
-│   ├── skills/                # 94 skills (30 universal, 53 guardrail, 10 third-party, 1 generated)
+│   ├── skills/                # 95 skills (31 universal, 53 guardrail, 10 third-party, 1 generated)
 │   └── test-*.mjs             # Automated node:test suites (hooks, memory, sync)
 ├── prompts/remediation/       # 57 one-shot audit & fix prompts for existing repos
 ├── scripts/                   # Bash installer, validate.sh, scan.sh, red-green.sh, skill-sync.sh, harvest.sh
@@ -221,7 +228,13 @@ node .agents/test-reframe-game.mjs
 node .agents/test-reframe-app.mjs
 node .agents/test-video-prod.mjs
 node .agents/test-video-qa.mjs         # its two real-video tests need ffmpeg in PATH
+node .agents/test-detect-profile.mjs
+node .agents/test-command-security.mjs
+node .agents/test-autonomous-run.mjs
+node .agents/test-pingelo-exec.mjs
+node scripts/eval-runner.mjs
 node .agents/hooks/audit-rules.mjs --coverage
+node .agents/hooks/audit-rules.mjs --check-skills
 bash scripts/validate.sh
 ```
 

@@ -109,7 +109,9 @@ test('5. The search barrier stays silent until the project itself uses pingelo',
   withProject((dir, install) => {
     install();
     fs.mkdirSync(path.join(dir, 'src'));
-    for (let i = 0; i < 25; i += 1) fs.writeFileSync(path.join(dir, 'src', `f${i}.ts`), 'export {};\n');
+    for (let i = 0; i < 32; i += 1) fs.writeFileSync(path.join(dir, 'src', `f${i}.ts`), 'export {};\n');
+    // Refresh cached repo-profile after creating >30 source files (standard profile).
+    fs.rmSync(path.join(dir, '.pingelo-cache', 'repo-profile.json'), { force: true });
     const search = () => runGuard(dir, { hook_event_name: 'PreToolUse', tool_name: 'Grep', tool_input: { pattern: 'x' } });
     assert.equal(search().stdout, '', 'the wiring of the hook is not a pingelo configuration');
     fs.writeFileSync(path.join(dir, '.mcp.json'), JSON.stringify({ mcpServers: { pingelo: { command: 'node' } } }));

@@ -1,0 +1,6 @@
+{
+  "id": "05-stop-guard-circuit-breaker",
+  "description": "pingelo-stop-guard.mjs blocks stop while plan.json has pending phases in factory profile, then trips circuit breaker on unchanged git diff or max continuations.",
+  "type": "stop-guard",
+  "maxContinuations": 3
+}

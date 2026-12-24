@@ -1,0 +1,9 @@
+{
+  "id": "03-multiphase-mock-run",
+  "description": "pingelo-run.mjs executes a multi-phase plan in an isolated git worktree using mock adapter without pauses and cleans up.",
+  "type": "autonomous-run",
+  "scenario": "pass",
+  "criticMode": "critical",
+  "expectedStatus": "completed",
+  "expectedCompletedCount": 2
+}

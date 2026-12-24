@@ -1,0 +1,8 @@
+{
+  "id": "02-dependency-guard",
+  "description": "Packages listed in plan.json allowedDependencies pass, while unlisted packages are blocked in factory profile.",
+  "type": "dependency-guard",
+  "allowedDependencies": ["zod"],
+  "allowedCommand": "pnpm add zod",
+  "blockedCommand": "pnpm add left-pad"
+}

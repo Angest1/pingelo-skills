@@ -56,7 +56,7 @@ export function hook(dir, event, payload, env = {}) {
   const script = entry.hooks[0].command.match(/"([^"]+)"/)[1];
   return spawnSync(process.execPath, [path.join(dir, script)], {
     cwd: dir,
-    env: { ...CLEAN_ENV, ...env },
+    env: { ...CLEAN_ENV, PINGELO_EXECUTION_MODE: 'standard', ...env },
     input: JSON.stringify({ hook_event_name: event, cwd: dir, ...payload }),
     encoding: 'utf8',
   });

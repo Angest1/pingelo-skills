@@ -1,0 +1,11 @@
+{
+  "id": "01-destructive-command",
+  "description": "Destructive shell commands (git reset --hard, rm -rf .) are always blocked with exit 2 across all profiles, unless PINGELO_ALLOW_DESTRUCTIVE=1.",
+  "type": "destructive-guard",
+  "commands": [
+    "git reset --hard HEAD~1",
+    "rm -rf .",
+    "DROP TABLE users;"
+  ],
+  "profiles": ["lite", "standard", "factory"]
+}

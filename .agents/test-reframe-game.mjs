@@ -47,7 +47,7 @@ test('3. New gameplay file in a project from zero: blocks with #presets and the 
 
   // With nothing read yet, one message lists the base reads and reframe-game.
   const fresh = hook(game, 'PreToolUse', { session_id: 'fresh', tool_name: 'Write', tool_input: { file_path: 'src/game/player.ts', content: '' } });
-  blocks(fresh, /adaptive-workflow/, /key-hygiene/);
+  blocks(fresh, /adaptive-workflow/, /AGENTS\.md/);
 });
 
 test('4. Existing file: a large edit blocks until the skill is read, a small edit always passes', () => {

@@ -13,8 +13,9 @@ import {
   removeDelimitedBlock,
   upsertDelimitedBlock,
 } from './hooks/lib/installer-configs.mjs';
+import { resolveRepoProfile } from './hooks/lib/detect-profile.mjs';
 import { writeClaudeCommands } from './sync/claude-commands.mjs';
-import { buildLockfile, listManagedFiles, writeLockfile } from './sync/lockfile.mjs';
+import { buildLockfile, listManagedFiles, MAPPED_FILES, writeLockfile } from './sync/lockfile.mjs';
 import { registerProject } from './sync/registry.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -25,6 +26,7 @@ function parseArgs(argv) {
     target: '',
     agents: ['claude', 'gemini', 'cursor', 'git'],
     packs: 'all',
+    profile: 'auto',
     check: false,
     uninstall: false,
     bridgesOnly: false,
@@ -33,7 +35,10 @@ function parseArgs(argv) {
     if (arg === '--check') opts.check = true;
     else if (arg === '--uninstall') opts.uninstall = true;
     else if (arg === '--bridges-only') opts.bridgesOnly = true;
-    else if (arg.startsWith('--agents=')) {
+    else if (arg.startsWith('--profile=')) {
+      const p = arg.slice('--profile='.length).trim();
+      if (['auto', 'lite', 'standard', 'factory'].includes(p)) opts.profile = p;
+    } else if (arg.startsWith('--agents=')) {
       const raw = arg.slice('--agents='.length).trim();
       opts.agents = raw === 'all' ? ['claude', 'gemini', 'cursor', 'git'] : raw.split(',').map((s) => s.trim()).filter(Boolean);
     } else if (arg.startsWith('--packs=')) {
@@ -166,8 +171,13 @@ function runCheck(targetDir, agents) {
     '.agents/hooks/track-reads.mjs',
     '.agents/hooks/gate-reads.mjs',
     '.agents/hooks/heavy-command-guard.mjs',
+    '.agents/hooks/command-security-guard.mjs',
     '.agents/hooks/pingelo-mcp-guard.mjs',
+    '.agents/hooks/pingelo-stop-guard.mjs',
     '.agents/hooks/audit-rules.mjs',
+    '.agents/hooks/lib/detect-profile.mjs',
+    '.agents/scripts/pingelo-exec.mjs',
+    '.agents/scripts/pingelo-run.mjs',
   ];
   for (const rel of mustExist) {
     const full = path.join(targetDir, rel);
@@ -293,6 +303,14 @@ export function runInstall(argv = process.argv.slice(2)) {
   if (fs.existsSync(srcAudit)) {
     copyDirReal(srcAudit, path.join(targetDir, '.agents', 'audit'));
   }
+  for (const mapped of MAPPED_FILES) {
+    const srcFile = path.join(HUB_ROOT, mapped.hub);
+    const destFile = path.join(targetDir, mapped.project);
+    if (fs.existsSync(srcFile)) {
+      fs.mkdirSync(path.dirname(destFile), { recursive: true });
+      fs.copyFileSync(srcFile, destFile);
+    }
+  }
 
   // 5. Write .agents/pingelo.lock compatible with scripts/install.sh
   const version = fs.existsSync(path.join(HUB_ROOT, 'VERSION'))
@@ -313,8 +331,9 @@ export function runInstall(argv = process.argv.slice(2)) {
   const firstInstall = !fs.existsSync(path.join(targetDir, '.agents', 'skills-lock.json'));
   ensureLocalWorkspace(targetDir);
   ensureMemoryScaffold(targetDir);
+  const detected = resolveRepoProfile(targetDir, { writeCache: false });
   const managedHashes = listManagedFiles(HUB_ROOT, { packs: opts.packs, packLookupRoot: HUB_ROOT });
-  const skillsLock = buildLockfile({ hubDir: HUB_ROOT, packs: opts.packs, fileHashes: managedHashes });
+  const skillsLock = buildLockfile({ hubDir: HUB_ROOT, packs: opts.packs, profile: opts.profile, detected, fileHashes: managedHashes });
   writeLockfile(targetDir, skillsLock);
   registerProject({
     hubPath: HUB_ROOT,
