@@ -846,4 +846,8 @@ Severity: C critical (blocks release), H high, M medium, L low.
 | GAM-05.16 | When references disagree, or a written size does not match the drawing, both are measured and the decision is recorded in the contract before modelling | M | `procedural-game-pipeline` |
 | GAM-05.17 | One milestone is open at a time, with its executor, model and effort recorded. Its exit is verified by someone other than the executor | M | `procedural-game-pipeline` |
 | GAM-05.18 | The pipeline names one engine skill as the owner of rendering rules and links to its controls instead of copying them | M | `procedural-game-pipeline` |
+| GAM-05.19 | The contract states the art direction of the characters in the user's words, realism or charm, before the face is modelled. When a review calls the result ugly or strange, that line is checked before any number | H | `procedural-game-pipeline` |
+| GAM-05.20 | A revision of an existing asset is reviewed on one board, reference, current and proposal, with the same camera, light and pose. Every region is compared with the current version, also the ones nobody meant to change, and what got worse is reported | H | `procedural-game-pipeline` |
+| GAM-05.21 | Approval images come from the exported file, through the engine's own import and with the production resources. After promotion the same views are taken again from the final path | H | `procedural-game-pipeline` |
+| GAM-05.22 | Each input of a generator is versioned or can be written again by a named command. A step that paints over earlier output takes the clean input and refuses its own result | H | `procedural-game-pipeline` |
 

@@ -1,6 +1,6 @@
 # Remediation 56: Procedural game pipeline
 
-Controls: GAM-05.1 to GAM-05.18 | Skill: `.agents/skills/procedural-game-pipeline/SKILL.md` (read it first if present; otherwise follow this prompt)
+Controls: GAM-05.1 to GAM-05.22 | Skill: `.agents/skills/procedural-game-pipeline/SKILL.md` (read it first if present; otherwise follow this prompt)
 
 Goal: every generated asset has a contract, a reproducible generator and renders that a person approved, and the roadmap advances by verified milestones.
 
@@ -23,7 +23,8 @@ Goal: every generated asset has a contract, a reproducible generator and renders
 3. Run each generator twice into a temporary folder and compare the results.
 4. Read each GLB: size, front axis, bones, shape keys, materials, triangles, weights per vertex, connected pieces and open edges.
 5. Render the preview views and measure the proportions against the references.
-6. List milestones without a checkable exit, and work that started before its milestone was open.
+6. Check that each generator input is versioned or can be written again, and that approval images came from the exported file.
+7. List milestones without a checkable exit, and work that started before its milestone was open.
 
 ## Step 2: Fix
 

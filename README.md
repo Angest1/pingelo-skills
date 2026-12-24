@@ -199,7 +199,7 @@ pingelo-skills/
 | [`docs/sdd.md`](docs/sdd.md) | Full Specification-Driven Development methodology |
 | [`docs/living-skills.md`](docs/living-skills.md) | Project skills, `skill-sync.sh`, and promoting lessons upstream |
 | [`docs/guardrail-skills.md`](docs/guardrail-skills.md) | Guardrail anatomy, control IDs, severity levels, and routers |
-| [`docs/control-catalog.md`](docs/control-catalog.md) | Generated index of all 793 guardrail controls |
+| [`docs/control-catalog.md`](docs/control-catalog.md) | Generated index of all 797 guardrail controls |
 | [`docs/distribution.md`](docs/distribution.md) | Managing installations and updates across multiple repos |
 | [`prompts/remediation/README.md`](prompts/remediation/README.md) | Running one-shot remediation prompts on brownfield projects |
 | [`docs/philosophy.md`](docs/philosophy.md) | Design principles, [`architecture`](docs/architecture.md), [`adoption`](docs/adoption.md), [`skill-authoring`](docs/skill-authoring.md), [`agnosticism-audit`](docs/agnosticism-audit.md), and [`legal-ops-checklist`](docs/legal-ops-checklist.md) |

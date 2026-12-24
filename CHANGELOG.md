@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-24
+
+### Added
+- **`procedural-game-pipeline`**: GAM-05.19 to GAM-05.22. Art direction in the user's words, revisions reviewed against the current version, approval images from the imported file, and generator inputs that cannot be lost.
+- **`procedural-game-pipeline`** references: doll-like faces with approved proportions, how a smile sinks a muzzle, repainting one region over baked maps, and the three-column review board.
+- **`desktop-game-dev`** (`godot-characters.md`): painted catchlights, fur on closed lips, and importing variants that share maps.
+
 ### Fixed
 - **Stop hook loop (`audit-rules.mjs --hook`)**: it ignored `stop_hook_active` and blocked every end of turn while an error stayed open, up to the 9-block cap of Claude Code, with a full model call each time. It now blocks at most once per turn and once per error and session. The pre-commit hook still blocks every error.
 - **The same loop in other providers**: the Stop hook reads the loop flag of each one (`stop_hook_active` in Claude Code, Codex and Gemini CLI, `continuationActive` in Antigravity, `loop_count` in Cursor, which imports the hooks of `.claude/settings.json` with no limit of its own). Without a flag, a session id or a writable state it lets the turn end. `test-guards.mjs` simulates the turn cycle of each provider.
