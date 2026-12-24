@@ -5,6 +5,13 @@ All notable changes to `pingelo-skills` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **Stop hook loop (`audit-rules.mjs --hook`)**: it ignored `stop_hook_active` and blocked every end of turn while an error stayed open, up to the 9-block cap of Claude Code, with a full model call each time. It now blocks at most once per turn and once per error and session. The pre-commit hook still blocks every error.
+- `sec-no-sql-string-interpolation` no longer flags tags that bind their values (`sql`, `$queryRaw`, `$executeRaw`). `raw()` and `unsafe()` are still flagged.
+- `tst-await-promise-assert` finds the `await` when the assertion spans several lines.
+
 ## [1.14.0] - 2026-12-23
 
 ### Added

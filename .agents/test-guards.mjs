@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { BACKUP_DIR_REL, HANDOFF_REL, KEEP_BACKUPS, backupHandoff, guardHandoffWrite } from './hooks/lib/handoff-guard.mjs';
 import { defaultBudget, evaluateCommand } from './hooks/lib/machine-budget.mjs';
+import { rules as securityRules } from './hooks/rules/security.mjs';
+import { rules as testingRules } from './hooks/rules/testing.mjs';
 import { CLAUDE_COMMANDS, writeClaudeCommands } from './sync/claude-commands.mjs';
 
 // The assertions are in the default language, whatever this machine uses.
@@ -109,4 +113,79 @@ test('6. Claude commands: every entry points to a skill of this library', () => 
     assert.doesNotMatch(c.description, /: | #|^["'\[{&*!|>%@`]/, `${c.command}: the description must be a plain YAML value`);
     assert.ok(fs.existsSync(new URL(`./skills/${c.skill}/SKILL.md`, import.meta.url)), c.skill);
   }
+});
+
+test('Stop audit: one block per turn, no repeats in the session, new errors still block', () => {
+  const root = tempProject();
+  try {
+    const hooks = path.join(path.dirname(fileURLToPath(import.meta.url)), 'hooks');
+    fs.cpSync(hooks, path.join(root, '.agents', 'hooks'), { recursive: true });
+    fs.writeFileSync(path.join(root, '.gitignore'), '.agents/\n.env\n');
+    execFileSync('git', ['init', '-q'], { cwd: root });
+    fs.mkdirSync(path.join(root, 'src'));
+    const app = path.join(root, 'src', 'app.js');
+    fs.writeFileSync(app, 'debugger;\n');
+    const stop = (extra = {}) =>
+      spawnSync(process.execPath, [path.join(root, '.agents/hooks/audit-rules.mjs'), '--changed', '--hook'], {
+        cwd: root,
+        encoding: 'utf8',
+        input: JSON.stringify({ hook_event_name: 'Stop', session_id: 's1', cwd: root, stop_hook_active: false, ...extra }),
+      });
+
+    assert.equal(stop({ stop_hook_active: true }).status, 0, 'never blocks a turn that a Stop hook already continued');
+    const first = stop();
+    assert.equal(first.status, 2, first.stderr);
+    assert.match(JSON.parse(first.stdout).reason, /src\/app\.js:1 \[code-no-debugger\]/);
+
+    const again = stop({ stop_hook_active: true });
+    assert.equal(again.status, 0);
+    assert.match(JSON.parse(again.stdout).systemMessage, /1 error\(s\) still open/);
+    assert.equal(again.stderr, '');
+    fs.writeFileSync(app, '// a line above moves the finding\ndebugger;\n');
+    assert.equal(stop().status, 0, 'a later turn does not repeat a known error');
+    assert.equal(stop({ session_id: 's2' }).status, 2, 'another session is told once');
+
+    fs.writeFileSync(path.join(root, 'src', 'other.js'), 'debugger;\n');
+    const fresh = stop();
+    assert.equal(fresh.status, 2);
+    assert.match(fresh.stderr, /src\/other\.js:1/);
+    assert.doesNotMatch(fresh.stderr, /src\/app\.js/);
+
+    fs.rmSync(path.join(root, 'src', 'other.js'));
+    fs.writeFileSync(app, 'export {};\n');
+    const clean = stop();
+    assert.equal(clean.status, 0);
+    assert.equal(clean.stdout, '');
+    fs.writeFileSync(app, 'debugger;\n');
+    assert.equal(stop().status, 2, 'an error that was fixed and came back is new');
+
+    const commit = spawnSync(process.execPath, [path.join(root, '.agents/hooks/audit-rules.mjs'), '--changed'], { cwd: root, encoding: 'utf8' });
+    assert.equal(commit.status, 1, 'outside the Stop hook every error still fails');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('Static rules: bound SQL tags and awaits on the opening line pass, their unsafe twins do not', () => {
+  const hits = (ruleId, content) => {
+    const file = 'tests/x.test.ts';
+    const rule = [...securityRules, ...testingRules].find((r) => r.id === ruleId);
+    return rule.check({ relPath: file, content, lines: content.split('\n') }).map((f) => f.line);
+  };
+  const sql = 'sec-no-sql-string-interpolation';
+  assert.deepEqual(hits(sql, 'db.execute(sql`select * from t where id = ${id}`)'), []);
+  assert.deepEqual(hits(sql, 'db.select({ n: sql<number>`select ${x}` })'), []);
+  assert.deepEqual(hits(sql, 'prisma.$queryRaw`SELECT * FROM t WHERE id = ${id}`'), []);
+  assert.deepEqual(hits(sql, 'db.query(`select * from t where id = ${id}`)'), [1]);
+  assert.deepEqual(hits(sql, 'db.execute(sql.raw(`select * from ${t}`))'), [1]);
+  assert.deepEqual(hits(sql, 'db.execute(sql`select * from t where ${sql.raw(input)}`)'), [1]);
+  assert.deepEqual(hits(sql, 'prisma.$queryRawUnsafe(`SELECT * FROM t WHERE id = ${id}`)'), [1]);
+  assert.deepEqual(hits(sql, 'f(sql`select 1`, `select * from t where id = ${id}`)'), [1]);
+  assert.deepEqual(hits(sql, 'mysql`select * from t where id = ${id}`'), [1]);
+
+  const asserts = 'tst-await-promise-assert';
+  assert.deepEqual(hits(asserts, '    await expect(\n      run(),\n    ).rejects.toThrow();'), []);
+  assert.deepEqual(hits(asserts, '    await expect(run())\n      .rejects.toThrow();'), []);
+  assert.deepEqual(hits(asserts, '    await setup();\n    expect(\n      run(),\n    ).rejects.toThrow();'), [4]);
+  assert.deepEqual(hits(asserts, '    await setup();\n    expect(run())\n      .rejects.toThrow();'), [3]);
 });
