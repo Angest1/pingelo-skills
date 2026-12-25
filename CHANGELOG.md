@@ -17,7 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Ignored writes outside `projectRoot` (such as agent temp scratchpad files).
   - Added 4-hour SHA-256-verified workspace read sharing (`.agents/.state/workspace-reads.json`) so sibling subagents do not re-read unchanged skills 5+ times.
 - **`scripts/pingelo-exec.mjs`**: Fixed Windows `.cmd`/`.bat` spawning when Node/npm lives under paths with spaces (e.g. `C:\Program Files\nodejs\npm.cmd`) by invoking `cmd.exe /d /s /c` with `windowsVerbatimArguments: true`, eliminating `"C:\Program"` command splits and Node `[DEP0190]` deprecation warnings.
-- **`machine-budget.mjs` (`heavy-command-guard.mjs`)**: Stripped heredoc bodies and quoted strings before evaluating heavy command patterns so writing Markdown reports or shell scripts mentioning `docker build` / `vitest` never triggers false RAM `ask` pauses.
+- **`machine-budget.mjs` (`heavy-command-guard.mjs`)**:
+  - Stripped heredoc bodies and quoted strings before evaluating heavy command patterns so writing Markdown reports or shell scripts mentioning `docker build` / `vitest` never triggers false RAM `ask` pauses.
+  - Added layered config precedence (`defaults` -> `~/.agents-machine-budget.json` / `PINGELO_MACHINE_BUDGET_PATH` -> `<repo>/.agents/machine-budget.json` -> `PINGELO_BUDGET_MODE` / `PINGELO_MIN_FREE_RAM_GB`) and generalized concurrent heavy process detection (`cargo-mutants`, `cargo`, `docker-buildx`) for `maxHeavyJobs`.
 - **Vendored `pingelo-mcp` `0.3.1`**: Added 15-minute `warn` cooldown (preventing repeated `additionalContext` spam), allowed `.env.*.example` / `*.env.example` templates, and eliminated heredoc/metadata (`git check-ignore`, `docker inspect`, `cat > file <<'E'`) secret false positives.
 
 ## [1.16.0] - 2026-12-24

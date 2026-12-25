@@ -5,7 +5,7 @@ import path from 'node:path';
 import test, { after } from 'node:test';
 import { evaluateGate } from './hooks/gate-reads.mjs';
 import { loadManifest } from './hooks/lib/harness.mjs';
-import { defaultBudget, evaluateCommand } from './hooks/lib/machine-budget.mjs';
+import { defaultBudget, evaluateCommand, loadBudget } from './hooks/lib/machine-budget.mjs';
 import { collectDomainRequirements, resolveReadDomains } from './hooks/lib/matcher.mjs';
 import { recordRead } from './hooks/lib/state.mjs';
 import { runInstall } from './install.mjs';
@@ -117,4 +117,34 @@ test('2. Read-Before-Write scopes requiredReads cleanly, ignores outside paths, 
   }, manifest, { PINGELO_EXECUTION_MODE: 'standard' });
   assert.equal(sub2Stale.allowed, false);
   assert.match(sub2Stale.reason, /modified since last read/);
+});
+
+test('3. machine-budget merges defaults -> machine config -> project config -> env overrides', () => {
+  const repo = mkTemp();
+  const machineFile = path.join(repo, 'machine-budget-global.json');
+  fs.writeFileSync(machineFile, JSON.stringify({ mode: 'warn', minFreeRamGB: 1.5, maxJobs: 2 }), 'utf8');
+
+  // Machine config overrides defaults without needing a per-repo file.
+  const fromMachine = loadBudget(repo, { PINGELO_MACHINE_BUDGET_PATH: machineFile });
+  assert.equal(fromMachine.mode, 'warn');
+  assert.equal(fromMachine.minFreeRamGB, 1.5);
+  assert.equal(fromMachine.maxJobs, 2);
+  assert.equal(fromMachine.maxHeavyJobs, 1);
+
+  // Project config overrides machine config.
+  fs.mkdirSync(path.join(repo, '.agents'), { recursive: true });
+  fs.writeFileSync(path.join(repo, '.agents', 'machine-budget.json'), JSON.stringify({ minFreeRamGB: 1.0 }), 'utf8');
+  const fromProject = loadBudget(repo, { PINGELO_MACHINE_BUDGET_PATH: machineFile });
+  assert.equal(fromProject.mode, 'warn');
+  assert.equal(fromProject.minFreeRamGB, 1.0);
+  assert.equal(fromProject.maxJobs, 2);
+
+  // Env vars override both when set.
+  const fromEnv = loadBudget(repo, {
+    PINGELO_MACHINE_BUDGET_PATH: machineFile,
+    PINGELO_BUDGET_MODE: 'ask',
+    PINGELO_MIN_FREE_RAM_GB: '0.8',
+  });
+  assert.equal(fromEnv.mode, 'ask');
+  assert.equal(fromEnv.minFreeRamGB, 0.8);
 });

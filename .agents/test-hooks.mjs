@@ -357,14 +357,21 @@ test('5. Machine budget guard (OPS-06): heavy commands outside the budget ask, e
       fs.copyFileSync(path.join(REPO_ROOT, '.agents', 'hooks', f), path.join(tmp, '.agents', 'hooks', f));
     }
     const ev = (command) => ({ hook_event_name: 'PreToolUse', tool_name: 'Bash', session_id: 'mb', cwd: tmp, tool_input: { command } });
-    const ask = runHookScript('.agents/hooks/heavy-command-guard.mjs', ev('cargo mutants'), tmp);
-    assert.equal(ask.status, 0);
-    assert.equal(JSON.parse(ask.stdout).hookSpecificOutput.permissionDecision, 'ask');
-    const quiet = runHookScript('.agents/hooks/heavy-command-guard.mjs', ev('ls -la'), tmp);
-    assert.equal(quiet.status, 0);
-    assert.equal(quiet.stdout.trim(), '');
-    fs.writeFileSync(path.join(tmp, '.agents', 'machine-budget.json'), JSON.stringify({ mode: 'off' }));
-    assert.equal(runHookScript('.agents/hooks/heavy-command-guard.mjs', ev('cargo mutants'), tmp).stdout.trim(), '');
+    const prevMb = process.env.PINGELO_MACHINE_BUDGET_PATH;
+    process.env.PINGELO_MACHINE_BUDGET_PATH = path.join(tmp, '.no-machine-budget.json');
+    try {
+      const ask = runHookScript('.agents/hooks/heavy-command-guard.mjs', ev('cargo mutants'), tmp);
+      assert.equal(ask.status, 0);
+      assert.equal(JSON.parse(ask.stdout).hookSpecificOutput.permissionDecision, 'ask');
+      const quiet = runHookScript('.agents/hooks/heavy-command-guard.mjs', ev('ls -la'), tmp);
+      assert.equal(quiet.status, 0);
+      assert.equal(quiet.stdout.trim(), '');
+      fs.writeFileSync(path.join(tmp, '.agents', 'machine-budget.json'), JSON.stringify({ mode: 'off' }));
+      assert.equal(runHookScript('.agents/hooks/heavy-command-guard.mjs', ev('cargo mutants'), tmp).stdout.trim(), '');
+    } finally {
+      if (prevMb === undefined) delete process.env.PINGELO_MACHINE_BUDGET_PATH;
+      else process.env.PINGELO_MACHINE_BUDGET_PATH = prevMb;
+    }
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
