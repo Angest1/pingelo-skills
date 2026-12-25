@@ -1,6 +1,6 @@
 # Agent CLI quirks
 
-Facts learned while orchestrating phases with several agent CLIs. Check the entry for a CLI before launching it; add an entry, with the date it was observed, when a new quirk costs time. Versions drift: re-check a quirk when the CLI is updated.
+Facts learned while orchestrating phases with several agent CLIs. Check the entry for a CLI before launching it; add an entry, with the date it was observed, when a new quirk costs time. Do not send a trial prompt to check a CLI or model: delegate the phase and check its first output (multi-agent rule 24). Versions drift: re-check a quirk when the CLI is updated.
 
 ## Gemini CLI / Antigravity (`agy`)
 

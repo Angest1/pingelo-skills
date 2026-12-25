@@ -103,6 +103,7 @@ When phases are executed by different agents (for example one agent for backend 
 21. **Release-only gates belong to the orchestrator**: Performance tests marked ignored, benchmarks and image rebuilds are run by the orchestrator after the functional checks pass, in the configuration of TST-01.22 and OPS-06.12. A failing gate goes back to the session that has the context, with the measured numbers and the constraints (no lowered threshold, no new dependency).
 22. **Ship the verification scripts**: Use `.agents/audit/verify-phase.sh` (isolated worktree, formatting, lint, tests, fail-to-pass and a migration-edit check), `.agents/audit/mutate-switch.py` (Rust: every mutant of the phase diff in one build) and `.agents/audit/mutate-batch.py` (targeted mutations with the failing test's name, base green before and after) instead of rewriting them per session; project-specific copies live in `.agents/local/scripts/` and the handoff names them.
 23. **Self-scan before a gate**: When the product ships a scanner or rule catalog, the phase gate runs it against the product's own pages (TST-02.19); a finding on our own wording is triaged as a possible false positive before it is accepted as a defect.
+24. **No probe runs**: Never spend tokens on a trial prompt to check that an agent CLI or model works ("reply OK", "read this file and answer"). Before delegating, use only free local commands (`--help`, the model list, the quota command with a timeout). The first model call is the phase itself: launch it with its full prompt, then confirm from its first output and the working tree that it started with the right model and repository. If it fails to start, read its error and fix the launch.
 
 ## Outputs & Artifacts
 
@@ -158,6 +159,7 @@ When phases are executed by different agents (for example one agent for backend 
 - **Orchestrator-as-implementer**: The orchestrator fixing phase code itself, which bypasses the phase's prompt, handoff and verification.
 - **Trusting the report**: Closing phases on the executing session's claim without re-running verification.
 - **Conversation-memory state**: Tracking progress in chat instead of `docs/plans/PLAN.md`.
+- **Smoke-testing the model**: Paying for a throwaway prompt before a delegation; the delegated phase is the test (multi-agent rule 24).
 - **Mega-phases**: Phases too big to verify in one session, which reintroduces the problem this skill solves.
 - **Parallel writers**: Running two sessions over the same module "because they touch different functions".
 - **Implicit context**: Prompts that say "use the approach from before" instead of citing files.

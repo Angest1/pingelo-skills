@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`phase-orchestration` multi-agent rule 24, "No probe runs"**: an orchestrator never spends tokens on a trial prompt to check a model or agent CLI. It uses free local commands before delegating, and checks the model on the delegated phase itself. Referenced from `agent-clis.md` and the anti-patterns.
+
 ## [1.16.1] - 2026-12-24
 
 ### Fixed
