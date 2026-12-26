@@ -22,7 +22,7 @@ The library is the source of truth; projects hold installed copies plus a lock f
    node ~/src/pingelo-skills/.agents/install.mjs ../project --agents=all
    node ~/src/pingelo-skills/.agents/install.mjs ../project --check
    ```
-   This installs `.agents/skills/`, `.agents/hooks/`, `.agents/sync/`, `.agents/sync.mjs`, and `.agents/remediation/` (gitignored), writes `.agents/skills-lock.json` (LF-normalized SHA-256) and `.agents/pingelo.lock`, registers the project in `~/.agents-skills-registry.json`, and wires Claude Code, Gemini CLI / Antigravity, Cursor, `AGENTS.md`, and Git `pre-commit`. Never overwrites `.agents/memory/`, `.agents/local/`, or `DESIGN.md`.
+   This installs `.agents/skills/`, `.agents/hooks/`, `.agents/sync/`, `.agents/sync.mjs`, and `.agents/remediation/` (gitignored), keeps what it creates out of git through `.git/info/exclude` (`--versioned` commits it), writes `.agents/skills-lock.json` (LF-normalized SHA-256) and `.agents/pingelo.lock`, registers the project in `~/.agents-skills-registry.json`, and wires Claude Code, Gemini CLI / Antigravity, Cursor, `AGENTS.md`, and Git `pre-commit`. Never overwrites `.agents/memory/`, `.agents/local/`, or `DESIGN.md`.
 3. **Migrate an existing project** that lacks `.agents/skills-lock.json`:
    ```bash
    node ~/src/pingelo-skills/.agents/sync.mjs migrate ../legacy-project --agents=all

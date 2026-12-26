@@ -14,7 +14,8 @@ import {
   upsertDelimitedBlock,
 } from './hooks/lib/installer-configs.mjs';
 import { resolveRepoProfile } from './hooks/lib/detect-profile.mjs';
-import { writeClaudeCommands } from './sync/claude-commands.mjs';
+import { CLAUDE_COMMANDS, writeClaudeCommands } from './sync/claude-commands.mjs';
+import { applyVisibility, describeVisibility, resolveVisibility, snapshotExisting } from './hooks/lib/git-visibility.mjs';
 import { buildLockfile, listManagedFiles, MAPPED_FILES, writeLockfile } from './sync/lockfile.mjs';
 import { registerProject } from './sync/registry.mjs';
 
@@ -30,11 +31,14 @@ function parseArgs(argv) {
     check: false,
     uninstall: false,
     bridgesOnly: false,
+    visibility: '',
   };
   for (const arg of argv) {
     if (arg === '--check') opts.check = true;
     else if (arg === '--uninstall') opts.uninstall = true;
     else if (arg === '--bridges-only') opts.bridgesOnly = true;
+    else if (arg === '--versioned') opts.visibility = 'versioned';
+    else if (arg === '--local') opts.visibility = 'local';
     else if (arg.startsWith('--profile=')) {
       const p = arg.slice('--profile='.length).trim();
       if (['auto', 'lite', 'standard', 'factory'].includes(p)) opts.profile = p;
@@ -139,18 +143,22 @@ function ensureMemoryScaffold(targetDir) {
   }
 }
 
-export function configureAgentBridges(targetDir, manifest, agents = ['claude', 'gemini', 'cursor', 'git']) {
-  ensureGitignoreEntries(targetDir, [
-    '.agents/.state/',
-    '.agents/remediation/',
-    '.agents/remediation-reports/',
-    '.agents/.backup-migrate-*/',
-    '.agents/.backup-force-*/',
-    '.agents/local/HANDOFF.md',
-    '.agents/local/MEMORY.local.md',
-    '.agents/local/handoff-respaldos/',
-    '.agents/local/scripts/',
-  ]);
+export function configureAgentBridges(targetDir, manifest, agents = ['claude', 'gemini', 'cursor', 'git'], visibility = 'local') {
+  // A local workflow leaves the project's public .gitignore alone.
+  if (visibility === 'versioned') {
+    ensureGitignoreEntries(targetDir, [
+      '.agents/.state/',
+      '.agents/remediation/',
+      '.agents/remediation-reports/',
+      '.agents/.backup-migrate-*/',
+      '.agents/.backup-force-*/',
+      '.agents/local/HANDOFF.md',
+      '.agents/local/MEMORY.local.md',
+      '.agents/local/created-paths.json',
+      '.agents/local/handoff-respaldos/',
+      '.agents/local/scripts/',
+    ]);
+  }
   upsertDelimitedBlock(path.join(targetDir, 'AGENTS.md'), buildAgentBlock(manifest));
   if (agents.includes('claude')) {
     configureClaude(targetDir, manifest, false);
@@ -158,7 +166,9 @@ export function configureAgentBridges(targetDir, manifest, agents = ['claude', '
   }
   if (agents.includes('gemini')) configureGemini(targetDir, manifest, false);
   if (agents.includes('cursor')) configureCursor(targetDir, manifest, false);
-  if (agents.includes('git')) configureGitPreCommit(targetDir, false);
+  // Husky hooks are versioned: a local workflow must not ask teammates to run files they do not have.
+  const sharedHook = fs.existsSync(path.join(targetDir, '.husky', 'pre-commit'));
+  if (agents.includes('git') && !(visibility === 'local' && sharedHook)) configureGitPreCommit(targetDir, false);
 }
 
 function runCheck(targetDir, agents) {
@@ -218,7 +228,7 @@ export function runInstall(argv = process.argv.slice(2)) {
   const opts = parseArgs(argv);
   if (!opts.target) {
     process.stderr.write(
-      'Usage: node .agents/install.mjs <target-project-dir> [--agents=all|claude,gemini,cursor,git] [--packs=all|...] [--check] [--uninstall]\n',
+      'Usage: node .agents/install.mjs <target-project-dir> [--agents=all|claude,gemini,cursor,git] [--packs=all|...] [--versioned|--local] [--check] [--uninstall]\n',
     );
     process.exit(2);
   }
@@ -249,8 +259,13 @@ export function runInstall(argv = process.argv.slice(2)) {
     return;
   }
 
+  const commands = CLAUDE_COMMANDS.map((c) => c.command);
+  const existing = snapshotExisting(targetDir, commands);
+  const visibility = resolveVisibility(targetDir, opts.visibility);
+
   if (opts.bridgesOnly) {
-    configureAgentBridges(targetDir, manifest, opts.agents);
+    configureAgentBridges(targetDir, manifest, opts.agents, visibility);
+    applyVisibility(targetDir, { visibility, existing, commands });
     return;
   }
 
@@ -342,9 +357,11 @@ export function runInstall(argv = process.argv.slice(2)) {
     lastSyncedCommit: skillsLock.syncedCommit,
   });
 
-  // 7. Update .gitignore and agent configurations
-  configureAgentBridges(targetDir, manifest, opts.agents);
+  // 7. Agent configurations, then whether git sees any of it
+  configureAgentBridges(targetDir, manifest, opts.agents, visibility);
   if (firstInstall) switchPingelo(targetDir, 'on');
+  const report = applyVisibility(targetDir, { visibility, existing, commands });
+  process.stdout.write(describeVisibility(visibility, report));
 
   process.stdout.write(
     `Installed pingelo-skills v${version} (${installedSkills.length} skills + .agents/hooks/) into ${targetDir} [agents: ${opts.agents.join(',')}]\n`,

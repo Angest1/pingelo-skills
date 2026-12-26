@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Installed files stay out of git by default** (`install.mjs`, `hooks/lib/git-visibility.mjs`): what the installer creates is listed in `.git/info/exclude` and the project's `.gitignore` is no longer touched, so publishing a project does not publish the workflow. `--versioned` shares it with a team (and is what a project that already tracks `.agents/` keeps doing); `--local` switches back. Files that already existed are never excluded, and nothing is untracked automatically. In local mode the Husky `pre-commit` hook is not modified.
+
 ### Added
 - **`phase-orchestration` multi-agent rule 24, "No probe runs"**: an orchestrator never spends tokens on a trial prompt to check a model or agent CLI. It uses free local commands before delegating, and checks the model on the delegated phase itself. Referenced from `agent-clis.md` and the anti-patterns.
 

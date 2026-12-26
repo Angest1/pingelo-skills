@@ -52,7 +52,7 @@ test('1. Non-destructive scaffolding in install.mjs: creates MEMORY.md once, pre
   const env = { ...process.env, AGENTS_REGISTRY_PATH: path.join(tmp, '.registry.json') };
   try {
     initGitRepo(tmp);
-    const first = runNode(INSTALLER, [tmp], { env });
+    const first = runNode(INSTALLER, [tmp, '--versioned'], { env });
     assert.equal(first.status, 0, first.stderr);
 
     const memPath = path.join(tmp, '.agents', 'memory', 'MEMORY.md');

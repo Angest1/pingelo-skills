@@ -55,6 +55,17 @@ node ~/src/pingelo-skills/.agents/install.mjs . --agents=all
 node ~/src/pingelo-skills/.agents/install.mjs . --check
 ```
 
+### Are the installed files committed?
+
+Not by default. The installer lists what it creates in `.git/info/exclude`, which is local to your clone, and leaves the project's `.gitignore` alone.
+
+| Flag | Effect |
+|---|---|
+| `--local` (default) | Workflow files stay out of git. Run the installer again after `git init` or a fresh clone. |
+| `--versioned` | Files are committed with the project; only session state goes to `.gitignore`. |
+
+The choice is remembered in the clone (`git config pingelo.versioned`), and a project that already tracks `.agents/` stays versioned. Files that existed before the install are not excluded, and tracked files are only reported: stop tracking them with `git rm -r --cached <path>`. In local mode, git-based checks such as `audit-rules.mjs --changed` do not see the excluded files.
+
 Options: `--packs=core,legal,security,ops,quality`, `--agents=claude,gemini,cursor,git`, or `--uninstall`.
 
 **Bash alternative (`scripts/install.sh`):**
