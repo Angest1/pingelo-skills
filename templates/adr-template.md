@@ -1,17 +1,19 @@
-# ADR-[NNNN]: [Título corto de la decisión]
+# ADR-[NNNN]: [Short title of the decision]
 
-- **Estado:** Propuesto | Aceptado | Reemplazado
-- **Fecha:** YYYY-MM-DD
+**English** · [Español](adr-template.es.md)
 
-## 1. Contexto
-Describe el problema técnico, restricciones reales de arquitectura, seguridad o rendimiento y por qué esta decisión no puede diferirse.
+- **Status:** Proposed | Accepted | Superseded
+- **Date:** YYYY-MM-DD
 
-## 2. Decisión
-Define la opción elegida en términos concretos y verificables (sin ambigüedades ni adjetivos vagos).
+## 1. Context
+Describe the technical problem, the real architecture, security or performance constraints, and why this decision cannot be deferred.
 
-## 3. Consecuencias / Invariantes
-- **Invariante 1:** Regla que toda fase futura debe preservar sin excepción.
-- **Invariante 2:** Trade-off aceptado y límite que nunca debe cruzarse.
+## 2. Decision
+State the chosen option in concrete, verifiable terms (no ambiguity or vague adjectives).
 
-## 4. Rutas/Símbolos afectados
-- `src/path/to/module.ts:SymbolName` — responsabilidad o contrato fijado por este ADR.
+## 3. Consequences / Invariants
+- **Invariant 1:** A rule every future phase must preserve without exception.
+- **Invariant 2:** An accepted trade-off and the limit that must never be crossed.
+
+## 4. Affected paths/symbols
+- `src/path/to/module.ts:SymbolName` — responsibility or contract fixed by this ADR.
